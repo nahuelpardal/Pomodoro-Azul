@@ -100,9 +100,25 @@
   Object.keys(C.sprites).forEach((k) => loadImg(k, C.sprites[k].src));
 
   // Cada modo (focus, short, long) tiene su propia animación de escena completa.
-  let animStart = performance.now();
+  // El reloj de la animación avanza solo mientras corre el timer: al pausar
+  // la escena se congela donde está y al volver sigue desde ahí.
+  let animTime = 0;
+  let lastDraw = performance.now();
+
+  // Al cambiar de modo se guarda lo que había en pantalla y se funde con lo nuevo.
+  const oldScene = document.createElement("canvas");
+  oldScene.width = W;
+  oldScene.height = H;
+  let fadeStart = -Infinity;
+  function startSceneFade() {
+    oldScene.getContext("2d").drawImage(canvas, 0, 0);
+    fadeStart = performance.now();
+    if (timeEl.animate) timeEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: C.fade.screen * 1000, easing: "ease-out" });
+  }
 
   function draw(now) {
+    if (running) animTime += Math.max(0, now - lastDraw);
+    lastDraw = now;
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, W, H);
@@ -113,31 +129,24 @@
       // El ancho de cada frame sale del PNG: ancho total / cantidad de frames.
       const fw = rec.img.naturalWidth / s.frames;
       const fh = rec.img.naturalHeight;
-      // En pausa la escena queda quieta en el primer frame.
-      const frame = running
-        ? Math.floor(((now - animStart) / 1000) * s.fps) % s.frames
-        : 0;
+      const frame = Math.floor((animTime / 1000) * s.fps) % s.frames;
       ctx.drawImage(rec.img, Math.floor(frame * fw), 0, Math.floor(fw), fh, 0, 0, W, H);
     }
-    if (dlg.open) drawSettingsScene(now);
+    const k = (now - fadeStart) / (C.fade.screen * 1000);
+    if (k < 1) {
+      ctx.globalAlpha = 1 - Math.max(0, k);
+      ctx.drawImage(oldScene, 0, 0);
+      ctx.globalAlpha = 1;
+    }
     requestAnimationFrame(draw);
   }
 
-  // Tira decorativa al pie de los ajustes: recorte del descanso corto.
-  const sctx = $("settingsScene").getContext("2d");
-  function drawSettingsScene(now) {
-    const s = C.sprites.short;
-    const rec = imgs.short;
-    if (!rec || !rec.ok) return;
-    const frame = Math.floor((now / 1000) * s.fps) % s.frames;
-    sctx.imageSmoothingEnabled = false;
-    sctx.drawImage(rec.img, frame * W + 37, 112, 240, 66, 0, 0, 240, 66);
-  }
-
   function fit() {
+    const stage = canvas.parentElement;
+    const frame = stage.offsetWidth - stage.clientWidth; // ancho del marco
     const wide = window.innerWidth >= 1000; // las tareas van al costado
-    const availW = Math.min(window.innerWidth - (wide ? 440 : 38), 960);
-    const availH = Math.max(160, window.innerHeight - 370);
+    const availW = Math.min(window.innerWidth - (wide ? 434 : 32) - frame, 960);
+    const availH = Math.max(160, window.innerHeight - 370 - (frame > 10 ? 80 : 0));
     let s = Math.min(availW / W, availH / H);
     if (s >= 2) s = Math.floor(s); // píxeles perfectos cuando hay espacio
     canvas.style.width = Math.floor(W * s) + "px";
@@ -147,10 +156,6 @@
   // ---------- Audio ----------
   let audioCtx = null;
   let unlocked = false;
-  const alarm = C.audio.alarm ? new Audio() : null;
-  const music = C.audio.musicFocus || C.audio.musicRest ? new Audio() : null;
-  if (alarm) { alarm.preload = "auto"; alarm.src = C.audio.alarm; }
-  if (music) { music.loop = true; music.preload = "auto"; }
 
   // Los navegadores móviles solo dejan sonar después de un toque del usuario.
   function unlockAudio() {
@@ -160,13 +165,9 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC) audioCtx = new AC();
     } catch (e) { /* sin WebAudio */ }
-    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-    if (alarm) {
-      alarm.muted = true;
-      const p = alarm.play();
-      const restore = () => { alarm.pause(); alarm.currentTime = 0; alarm.muted = false; };
-      if (p && p.then) p.then(restore).catch(() => { alarm.muted = false; });
-    }
+    if (audioCtx && audioCtx.state !== "running") audioCtx.resume().catch(() => {});
+    decks.forEach(primeDeck);
+    decodeSfx();
   }
 
   function beep() {
@@ -189,29 +190,222 @@
     } catch (e) { /* nada */ }
   }
 
-  function playAlarm() {
-    if (!settings.sound) return;
-    if (alarm && !alarm.error) {
-      alarm.currentTime = 0;
-      alarm.volume = C.audio.alarmVolume;
-      const p = alarm.play();
-      if (p && p.catch) p.catch(beep);
-    } else {
-      beep();
+  // ---------- Efectos ----------
+  // Se bajan al abrir y se decodifican con el primer toque, así suenan al instante.
+  const isFile = location.protocol === "file:"; // abierto con doble clic: sin fetch
+  const sfxData = {};
+  const sfxReady = {};
+  if (!isFile) {
+    Object.keys(C.audio.sfx).forEach((k) => {
+      sfxData[k] = fetch(C.audio.sfx[k]).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+    });
+  }
+  function decodeSfx() {
+    if (!audioCtx) return;
+    Object.keys(sfxData).forEach((k) => {
+      sfxReady[k] = sfxData[k]
+        .then((d) => (d ? new Promise((ok, no) => audioCtx.decodeAudioData(d, ok, no)) : null))
+        .catch(() => null);
+    });
+  }
+
+  // Devuelve una promesa con true si pudo sonar.
+  function playSound(name, volume) {
+    const src = C.audio.sfx[name];
+    if (!src) return Promise.resolve(false);
+    if (isFile) {
+      const a = new Audio(src);
+      a.volume = volume;
+      return a.play().then(() => true).catch(() => false);
     }
+    if (!audioCtx || !sfxReady[name]) return Promise.resolve(false);
+    if (audioCtx.state !== "running") audioCtx.resume().catch(() => {});
+    const asked = Date.now();
+    return sfxReady[name].then((buf) => {
+      if (!buf) return false;
+      if (Date.now() - asked > 600) return true; // llegó tarde: mejor no sonar
+      startBuffer(buf, volume, 0);
+      return true;
+    });
+  }
+  function startBuffer(buf, volume, when, offset, length) {
+    const node = audioCtx.createBufferSource();
+    const g = audioCtx.createGain();
+    node.buffer = buf;
+    g.gain.value = volume;
+    node.connect(g);
+    g.connect(audioCtx.destination);
+    if (length) node.start(when, offset, length);
+    else node.start(when);
+    return node;
+  }
+
+  function sfx(name) {
+    if (!settings.sfx) return;
+    unlockAudio();
+    playSound(name, C.audio.sfxVolume);
+  }
+
+  function playAlarm(name) {
+    if (!settings.sound) return;
+    playSound(name, C.audio.alarmVolume).then((ok) => { if (!ok) beep(); });
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
   }
 
-  function updateMusic() {
-    if (!music) return;
-    const track = mode === "focus" ? C.audio.musicFocus : C.audio.musicRest;
-    if (!running || !settings.music || !track) { music.pause(); return; }
-    if (music.dataset.track !== track) {
-      music.dataset.track = track;
-      music.src = track;
+  // ---------- Tictac del final ----------
+  // Se programa de una vez sobre el reloj del audio, un golpe por cada segundo
+  // que falta, para que coincida con los números de la pantalla.
+  let ticks = null;
+  function stopTicking() {
+    if (!ticks) return;
+    const t = ticks;
+    ticks = null;
+    t.nodes.forEach((n) => { try { n.stop(); } catch (e) { /* ya terminó */ } });
+    if (t.el) t.el.pause();
+  }
+  function checkTicking() {
+    const max = C.audio.tickSeconds;
+    const left = (endTime - Date.now()) / 1000;
+    const on = running && settings.sound && unlocked && max > 0 && C.audio.sfx.ticking && left > 0.5 && left <= max + 0.4;
+    if (!on || (ticks && ticks.end !== endTime)) stopTicking();
+    if (!on || ticks) return;
+    if (isFile) {
+      if (left > 8) return; // el archivo dura 8 segundos
+      ticks = { end: endTime, nodes: [], el: new Audio(C.audio.sfx.ticking) };
+      ticks.el.volume = C.audio.tickVolume;
+      ticks.el.play().catch(() => {});
+      return;
     }
-    music.volume = C.audio.musicVolume;
-    const p = music.play();
+    if (!sfxReady.ticking) return;
+    const mine = (ticks = { end: endTime, nodes: [] });
+    sfxReady.ticking.then((buf) => {
+      if (!buf || ticks !== mine) return;
+      const now = (mine.end - Date.now()) / 1000;
+      const count = Math.max(1, Math.floor(buf.duration));
+      for (let s = Math.min(max, Math.floor(now)); s >= 1; s--) {
+        const volume = C.audio.tickVolume * (0.35 + 0.65 * (1 - (s - 1) / max));
+        mine.nodes.push(startBuffer(buf, volume, audioCtx.currentTime + (now - s), (max - s) % count, 0.97));
+      }
+    });
+  }
+
+  // ---------- Música ----------
+  // Dos reproductores ("decks"): mientras uno baja, el otro sube.
+  // El volumen pasa por Web Audio porque iPhone ignora audio.volume.
+  // Una décima de segundo de silencio, en WAV.
+  const SILENCE = "data:audio/wav;base64,UklGRkYDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSIDAACA" + "gICA".repeat(267);
+  const decks = [0, 1].map(() => {
+    const el = new Audio();
+    el.preload = "auto";
+    return { el, gain: null, mode: null, level: 0, ramp: 0, stop: 0 };
+  });
+  let deck = decks[0]; // el que está sonando
+  let failures = 0;
+
+  function primeDeck(d) {
+    // Reproducir algo durante el toque habilita a este reproductor para siempre.
+    d.el.src = SILENCE;
+    const p = d.el.play();
+    if (p && p.catch) p.catch(() => {});
+    // Al abrir el archivo con doble clic (file://) Web Audio queda mudo: ahí se usa volume.
+    if (audioCtx && !d.gain && location.protocol !== "file:") {
+      try {
+        d.gain = audioCtx.createGain();
+        d.gain.gain.value = 0;
+        audioCtx.createMediaElementSource(d.el).connect(d.gain);
+        d.gain.connect(audioCtx.destination);
+      } catch (e) { d.gain = null; }
+    }
+  }
+
+  function fadeTo(d, target, seconds) {
+    clearInterval(d.ramp);
+    clearTimeout(d.stop);
+    if (d.gain) {
+      const g = d.gain.gain;
+      const t = audioCtx.currentTime;
+      const from = g.value;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(from, t);
+      g.linearRampToValueAtTime(target, t + seconds);
+    } else {
+      const from = d.el.volume;
+      const t0 = Date.now();
+      d.ramp = setInterval(() => {
+        const k = Math.min(1, (Date.now() - t0) / (seconds * 1000));
+        d.el.volume = clamp(from + (target - from) * k, 0, 1);
+        if (k === 1) clearInterval(d.ramp);
+      }, 40);
+    }
+    d.level = target;
+    if (target === 0) d.stop = setTimeout(() => d.el.pause(), seconds * 1000 + 60);
+  }
+
+  // Bolsa mezclada por modo: suenan todos antes de repetir alguno.
+  const bags = {};
+  const lastTrack = {};
+  function nextTrack(m) {
+    const list = C.audio.music[m] || [];
+    if (!bags[m] || !bags[m].length) {
+      const bag = list.slice();
+      for (let i = bag.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [bag[i], bag[j]] = [bag[j], bag[i]];
+      }
+      // El último de la tanda anterior no puede abrir la nueva.
+      if (bag.length > 1 && bag[bag.length - 1] === lastTrack[m]) bag.unshift(bag.pop());
+      bags[m] = bag;
+    }
+    lastTrack[m] = bags[m].pop();
+    return lastTrack[m];
+  }
+
+  function playNext(seconds) {
+    const old = deck;
+    deck = decks[0] === old ? decks[1] : decks[0];
+    if (old.level > 0) fadeTo(old, 0, seconds);
+    clearTimeout(deck.stop);
+    deck.mode = mode;
+    deck.el.src = nextTrack(mode);
+    if (!deck.gain) deck.el.volume = 0;
+    fadeTo(deck, C.audio.musicVolume, seconds);
+    const p = deck.el.play();
+    if (p && p.catch) p.catch(() => {});
+  }
+
+  decks.forEach((d) => {
+    const advance = () => {
+      if (d !== deck || !running || !settings.music || d.mode !== mode) return;
+      playNext(C.fade.music);
+    };
+    d.el.addEventListener("timeupdate", () => {
+      if (d.el.currentTime > 1) failures = 0;
+      const left = d.el.duration - d.el.currentTime;
+      if (d.el.duration > C.fade.music * 3 && left < C.fade.music) advance();
+    });
+    d.el.addEventListener("ended", () => { if (d.el.src !== SILENCE) advance(); });
+    // Si un tema no carga prueba con otro, sin insistir para siempre.
+    d.el.addEventListener("error", () => { if (d.mode && ++failures <= 4) advance(); });
+  });
+
+  function updateMusic() {
+    const list = C.audio.music[mode] || [];
+    const on = running && settings.music && list.length > 0;
+    try {
+      // En iPhone: que la música suene aunque esté el interruptor de silencio.
+      if (navigator.audioSession) navigator.audioSession.type = settings.music ? "playback" : "auto";
+    } catch (e) { /* no soportado */ }
+    if (!on || !unlocked) {
+      // También el que venía bajando, por si se pausa en medio de un cruce.
+      const seconds = deck.mode === mode ? C.fade.pause : C.fade.music;
+      decks.forEach((d) => { if (d.mode && !d.el.paused) fadeTo(d, 0, seconds); });
+      return;
+    }
+    if (audioCtx && audioCtx.state !== "running") audioCtx.resume().catch(() => {});
+    if (deck.mode !== mode) { playNext(C.fade.music); return; }
+    if (deck.level > 0 && !deck.el.paused) return; // ya está sonando
+    fadeTo(deck, C.audio.musicVolume, C.fade.pause);
+    const p = deck.el.play();
     if (p && p.catch) p.catch(() => {});
   }
 
@@ -274,7 +468,7 @@
 
   function renderAll() {
     const themeName = settings.dark ? "dark" : "light";
-    const theme = C.theme[mode][themeName];
+    const theme = (C.themes[document.documentElement.dataset.skin] || C.themes.pixel)[mode][themeName];
     document.body.dataset.mode = mode;
     document.body.dataset.theme = themeName;
     if (theme) {
@@ -298,9 +492,10 @@
 
   // ---------- Lógica del timer ----------
   function setMode(next) {
+    if (next !== mode) startSceneFade();
     mode = next;
     remainingMs = dur(mode);
-    animStart = performance.now();
+    animTime = 0;
     renderAll();
   }
 
@@ -352,7 +547,8 @@
   function complete() {
     running = false;
     unlockScreen();
-    playAlarm();
+    stopTicking();
+    playAlarm(mode === "focus" ? "endFocus" : "endBreak");
 
     let next;
     if (mode === "focus") {
@@ -376,26 +572,33 @@
   function tick() {
     if (running && Date.now() >= endTime) complete();
     else renderTime();
+    checkTicking();
   }
 
   // ---------- Eventos ----------
-  startBtn.addEventListener("click", () => (running ? pause() : start()));
-  resetBtn.addEventListener("click", reset);
-  skipBtn.addEventListener("click", skip);
+  function toggleRun() {
+    sfx(running ? "pause" : "start");
+    if (running) pause();
+    else start();
+    checkTicking();
+  }
+  startBtn.addEventListener("click", toggleRun);
+  resetBtn.addEventListener("click", () => { sfx("reset"); reset(); checkTicking(); });
+  skipBtn.addEventListener("click", () => { sfx("change"); skip(); checkTicking(); });
 
   document.addEventListener("keydown", (e) => {
     if (dlg.open) return;
     const tag = e.target && e.target.tagName;
     if (e.code === "Space" && tag !== "BUTTON" && tag !== "INPUT") {
       e.preventDefault();
-      running ? pause() : start();
+      toggleRun();
     }
   });
 
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
       tick();
-      if (running) lockScreen();
+      if (running) { lockScreen(); if (unlocked) updateMusic(); }
     }
   });
   window.addEventListener("resize", fit);
@@ -411,6 +614,7 @@
     right: ["##....", "####..", "######", "######", "####..", "##...."],
     play: [".##.......", ".####.....", ".######...", ".########.", ".#########", ".#########", ".########.", ".######...", ".####.....", ".##......."],
     alarm: ["##......##", "#..####..#", "..#....#..", ".#..#...#.", ".#..#...#.", ".#..###.#.", ".#......#.", "..#....#..", "...####...", "..#....#.."],
+    button: ["...#......", "..##...#..", "####..#.#.", "####.#..#.", "####.#..#.", "####.#..#.", "####.#..#.", "####..#.#.", "..##...#..", "...#......"],
     note: ["...#######", "...#######", "...#.....#", "...#.....#", "...#.....#", "...#.....#", ".###...###", "####..####", "####..####", ".##....##."],
     bell: ["....##....", "...####...", "..######..", "..######..", "..######..", "..######..", ".########.", "##########", "..........", "....##...."],
     moon: ["...####...", "..###.....", ".###......", "####......", "####......", "####.....#", "#####...##", ".########.", "..######..", "...####..."],
@@ -442,8 +646,10 @@
     // Un toque sin querer no debería tirar un pomodoro por la mitad.
     const spent = dur(mode) - (running ? endTime - Date.now() : remainingMs);
     if (spent > 60000 && !window.confirm("¿Cambiar de modo? Se pierde el tiempo de este tramo.")) return;
+    sfx("change");
     unlockAudio();
     jumpTo(target);
+    checkTicking();
   });
 
   // ---------- Ajustes (se aplican y guardan al instante) ----------
@@ -455,7 +661,8 @@
   ];
   const TOGGLES = [
     { key: "autostart", label: "Arrancar solo el siguiente", icon: "play" },
-    { key: "sound", label: "Alarma", icon: "alarm" },
+    { key: "sound", label: "Alarma y tictac", icon: "alarm" },
+    { key: "sfx", label: "Sonido de botones", icon: "button" },
     { key: "music", label: "Música", icon: "note" },
     { key: "notify", label: "Notificaciones", icon: "bell" },
     { key: "dark", label: "Modo oscuro", icon: "moon" },
@@ -498,6 +705,7 @@
   }
 
   function step(o, dir) {
+    sfx("step");
     // Va al múltiplo siguiente, así un valor suelto (por ejemplo 7) se acomoda solo.
     const cur = settings[o.key] / o.step;
     const n = (dir > 0 ? Math.floor(cur) + 1 : Math.ceil(cur) - 1) * o.step;
@@ -518,6 +726,7 @@
 
   async function toggle(key) {
     unlockAudio();
+    sfx("tap");
     hint("");
     if (key === "notify" && !notifyOn()) {
       const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
@@ -535,13 +744,15 @@
       settings[key] = !settings[key];
     }
     updateMusic();
+    checkTicking();
     renderSettings();
     renderAll();
     persist();
   }
 
-  $("settingsBtn").addEventListener("click", () => { hint(""); renderSettings(); dlg.showModal(); });
+  $("settingsBtn").addEventListener("click", () => { sfx("open"); hint(""); renderSettings(); dlg.showModal(); });
   $("closeSettings").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("close", () => sfx("close"));
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); }); // toque afuera
 
   // ---------- Tareas ----------
@@ -566,6 +777,7 @@
       check.append(box);
       check.addEventListener("click", () => {
         t.done = !t.done;
+        sfx(t.done ? "taskDone" : "tap");
         if (t.done && t.id === activeTask) pickNext();
         else if (!t.done && !activeTask) activeTask = t.id;
         saveTasks();
@@ -575,6 +787,7 @@
       name.setAttribute("aria-pressed", String(t.id === activeTask));
       name.addEventListener("click", () => {
         if (t.done) return;
+        sfx("tap");
         activeTask = t.id === activeTask ? null : t.id;
         saveTasks();
       });
@@ -583,6 +796,7 @@
       del.setAttribute("aria-label", "Borrar: " + t.text);
       del.append(makeIcon("close"));
       del.addEventListener("click", () => {
+        sfx("taskDelete");
         tasks = tasks.filter((x) => x !== t);
         if (t.id === activeTask) pickNext();
         saveTasks();
@@ -610,12 +824,14 @@
     const text = input.value.trim();
     if (!text) return;
     const t = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, done: false, count: 0 };
+    sfx("taskAdd");
     tasks.push(t);
     if (!activeTask) activeTask = t.id;
     input.value = "";
     saveTasks();
   });
   $("clearDone").addEventListener("click", () => {
+    sfx("taskDelete");
     tasks = tasks.filter((t) => !t.done);
     saveTasks();
   });
@@ -694,6 +910,11 @@
   setInterval(tick, 250);
   try { new Worker("ticker.js").onmessage = tick; } catch (e) { /* al abrir el archivo directo no hay workers */ }
   requestAnimationFrame(draw);
+  document.documentElement.style.setProperty("--fade", C.fade.screen + "s");
+  // Recién después del primer dibujo, para que al abrir no haya un fundido.
+  setTimeout(() => document.documentElement.classList.add("ready"), 100);
+  // Si se recargó con el timer corriendo, la música vuelve con el primer toque.
+  document.addEventListener("click", () => { unlockAudio(); updateMusic(); }, { once: true });
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
     navigator.serviceWorker.register("sw.js").catch(() => {});

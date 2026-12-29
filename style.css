@@ -1,7 +1,11 @@
 @font-face { font-family: "BoldPixels"; src: url("assets/fonts/boldpixels.woff2") format("woff2"); font-display: swap; }
 
 /* --bg y --accent los pone app.js según el modo y el tema (config.js) */
+/* Registradas como color para que el navegador pueda fundirlas al cambiar de modo */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #1f3a2a; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #7ed957; }
 :root { --bg: #1f3a2a; --accent: #7ed957; }
+:root.ready { transition: --bg var(--fade, 1.5s) ease, --accent var(--fade, 1.5s) ease; }
 body[data-theme="dark"] {
   --text: #f4f6ff;
   --muted: color-mix(in srgb, var(--bg) 35%, #fff);
@@ -35,7 +39,6 @@ body {
   font-family: "BoldPixels", ui-monospace, Menlo, Consolas, monospace;
   font-synthesis: none; /* la fuente tiene un solo peso */
   letter-spacing: 0.02em;
-  transition: background 0.4s ease;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 input { -webkit-user-select: text; user-select: text; }
@@ -79,6 +82,9 @@ canvas { display: block; image-rendering: crisp-edges; image-rendering: pixelate
 :focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 
 .today { color: var(--muted); font-size: 1.05rem; padding: 6px 12px; }
+.today { display: flex; align-items: center; gap: 8px; }
+.today p { margin: 0; }
+.today img { image-rendering: pixelated; pointer-events: none; }
 .today strong { color: var(--text); }
 .debug { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .debug .btn { flex: none; min-height: 40px; font-size: 0.95rem; border-style: dashed; }
@@ -125,7 +131,6 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
 .switch::before { content: ""; display: block; width: 18px; height: 18px; border-radius: 9px; background: var(--muted); transition: transform 0.15s ease; }
 .toggle[aria-checked="true"] .switch { background: var(--accent); border-color: var(--accent); }
 .toggle[aria-checked="true"] .switch::before { background: var(--on-accent); transform: translateX(22px); }
-#settingsScene { width: 100%; height: auto; border-top: 3px solid var(--line); }
 
 @media (min-width: 1000px) {
   .app { max-width: 1240px; min-height: 100vh; flex-direction: row; align-items: center; justify-content: center; gap: 40px; }

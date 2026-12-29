@@ -12,17 +12,17 @@ Cada modo tiene su escena completa, en una tira horizontal de frames de **320×2
 | `descanso-corto.png` | Descanso corto | 14 | 10 |
 | `descanso-largo.png` | Descanso largo | 11 | 10 |
 
-Si cambiás una tira, actualizá `frames` (y `fps` si querés otra velocidad) en `config.js`. El ancho de cada frame se calcula solo. Mientras el timer está en pausa, la escena queda quieta en el primer frame.
+Si cambiás una tira, actualizá `frames` (y `fps` si querés otra velocidad) en `config.js`. El ancho de cada frame se calcula solo. Mientras el timer está en pausa, la escena queda congelada.
 
-## Sonidos
+## Música y sonidos
 
-Ponelos en `assets/audio/` con estos nombres (o cambialos en `config.js`):
+Los temas están en `assets/music/` y la lista de cada modo en `audio.music`, en `config.js`. Se eligen al azar, sin repetir hasta que hayan sonado todos.
 
-- `alarma.mp3`: suena al terminar cada tramo. Si no existe, suena un pitido generado por código.
-- `musica-foco.mp3`: música de fondo mientras estudia (en loop).
-- `musica-descanso.mp3`: música de fondo en los descansos (en loop).
-
-Usá MP3 o M4A (el OGG falla en algunos iPhone). Si no ponés un archivo, simplemente no suena.
+- **Agregar un tema:** copiá el archivo (MP3 o M4A) a `assets/music/` y sumalo a la lista de su modo.
+- **Reemplazar un tema con el mismo nombre:** subí también `musicVersion`.
+- **Volumen y fundidos:** `musicVolume` y la sección `fade`, en `config.js`.
+- **Efectos:** están en `assets/sfx/` y cada uno se asigna en `audio.sfx`, en `config.js`.
+- **Tictac:** suena en los últimos `tickSeconds` segundos. El archivo tiene que traer un golpe por segundo.
 
 ## Publicarlo en GitHub Pages
 
@@ -46,7 +46,6 @@ Abrir `index.html` con doble clic anda para ver la interfaz y las animaciones. P
 
 - Con la pantalla bloqueada, el navegador puede pausar el sonido. La app mantiene la pantalla encendida mientras corre el timer.
 - La vibración no existe en iOS.
-- El volumen de la música lo controla el volumen del teléfono (el control por código no aplica en iPhone).
 - El sonido y la música solo arrancan después del primer toque en **Iniciar**.
 
 ## Atajos en PC
@@ -68,6 +67,16 @@ Abrir `index.html` con doble clic anda para ver la interfaz y las animaciones. P
 
 En el celular: 5 toques seguidos en "Pomodoros de hoy", o abrir el link con `?debug` al final.
 
+## Tema visual
+
+`skin` en `config.js`: `"jardin"` o `"pixel"`. Para comparar sin cambiar nada, abrí el link con `?skin=pixel` al final.
+
 ## Créditos
+
+UI Sound Effects by [lolurio](https://lolurio.itch.io/), licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (convertidos a MP3).
+
+Tictac: "Slow cinematic clock ticking", de dragon-studio.
+
+Interfaz del tema jardín: Garden cozy kit, de [mandinhart](https://linktr.ee/mandinhart), con licencia para uso personal y comercial.
 
 Tipografía: [BoldPixels](https://yukipixels.itch.io/boldpixels), de YukiPixels, con licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en). Convertida de TTF a WOFF2.

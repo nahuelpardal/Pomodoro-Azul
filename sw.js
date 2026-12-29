@@ -4,20 +4,30 @@ importScripts("config.js");
 
 const CACHE = "pomodoro-gato-" + CONFIG.version;
 
+// La música va aparte: se guarda a medida que suena y no se vuelve a bajar
+// con cada versión nueva de la página.
+const MUSIC_CACHE = "pomodoro-musica-" + CONFIG.audio.musicVersion;
+const MUSIC = [].concat(...Object.values(CONFIG.audio.music)).map((u) => new URL(u, self.location).href);
+
 const ASSETS = [
   "./",
   "index.html",
   "style.css",
+  "jardin.css",
   "config.js",
   "app.js",
   "ticker.js",
   "assets/fonts/boldpixels.woff2",
   "manifest.json",
   "icons/icon-192.png",
+  "icons/icon-180.png",
+  "icons/favicon.png",
+  "assets/sprites/pomodoro.png",
   "icons/icon-512.png",
 ]
+  .concat("alarma aviso boton boton-crema boton-crema-apretado boton-crema-apretado-noche boton-crema-noche cerrar cruz der engranaje izq noche nota seguir tareas tilde".split(" ").map((n) => "assets/jardin/" + n + ".png"))
   .concat(Object.keys(CONFIG.sprites).map((k) => CONFIG.sprites[k].src))
-  .concat([CONFIG.audio.alarm, CONFIG.audio.musicFocus, CONFIG.audio.musicRest].filter(Boolean));
+  .concat(Object.values(CONFIG.audio.sfx));
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -30,7 +40,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== MUSIC_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -46,24 +56,45 @@ self.addEventListener("notificationclick", (event) => {
 
 // Safari pide el audio por rangos (206); hay que responder igual desde la caché.
 async function rangeFromCache(request, cached) {
-  const buf = await cached.arrayBuffer();
+  const buf = await cached.blob(); // blob: no carga todo el tema en memoria
   const m = /bytes=(\d+)-(\d*)/.exec(request.headers.get("range"));
   const start = m ? parseInt(m[1], 10) : 0;
-  const end = m && m[2] ? parseInt(m[2], 10) : buf.byteLength - 1;
+  const end = m && m[2] ? parseInt(m[2], 10) : buf.size - 1;
   return new Response(buf.slice(start, end + 1), {
     status: 206,
     statusText: "Partial Content",
     headers: {
       "Content-Type": cached.headers.get("Content-Type") || "audio/mpeg",
-      "Content-Range": "bytes " + start + "-" + end + "/" + buf.byteLength,
+      "Content-Range": "bytes " + start + "-" + end + "/" + buf.size,
       "Content-Length": String(end - start + 1),
     },
   });
 }
 
+const saving = new Set();
+function saveMusic(cache, url, event) {
+  if (saving.has(url)) return;
+  saving.add(url);
+  const job = cache.add(url).catch(() => {}).then(() => saving.delete(url));
+  try { event.waitUntil(job); } catch (e) { /* sigue igual mientras viva el worker */ }
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+
+  if (MUSIC.includes(request.url)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(MUSIC_CACHE);
+      const cached = await cache.match(request.url);
+      if (!cached) {
+        saveMusic(cache, request.url, event);
+        return fetch(request);
+      }
+      return request.headers.has("range") ? rangeFromCache(request, cached) : cached;
+    })());
+    return;
+  }
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);

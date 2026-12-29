@@ -1,0 +1,59 @@
+/* Tema "jardin": Garden cozy kit, de mandinhart (https://linktr.ee/mandinhart).
+   Se activa con  skin: "jardin"  en config.js. Todo cuelga de html[data-skin],
+   así que con otro valor este archivo no cambia nada. */
+[data-skin="jardin"] body[data-theme="light"] {
+  --text: #4b3349; --muted: #75566f; --panel: #fff7e4; --field: #fffdf6; --line: #745573; --on-accent: #2e1f2d; --suave: color-mix(in srgb, var(--accent) 28%, #fff7e4);
+  --crema: url("assets/jardin/boton-crema.png"); --crema-apretado: url("assets/jardin/boton-crema-apretado.png"); --icono: none;
+}
+[data-skin="jardin"] body[data-theme="dark"] {
+  --text: #fff7e4; --muted: #cdb9cb; --panel: #43354b; --field: #2f2537; --line: #8c6c8c; --on-accent: #2e1f2d; --suave: color-mix(in srgb, var(--accent) 24%, #43354b);
+  --crema: url("assets/jardin/boton-crema-noche.png"); --crema-apretado: url("assets/jardin/boton-crema-apretado-noche.png"); --icono: brightness(0) invert(0.95);
+}
+
+/* Escena con marco liso, del color de cada modo */
+[data-skin="jardin"] .stage { border: 7px solid var(--accent); border-radius: 14px; overflow: hidden; margin: 3px 0; box-shadow: 0 0 0 3px var(--line), 0 5px 0 3px var(--line); }
+
+/* Botones: color de la escena (--accent, en config.js) con el borde del kit */
+[data-skin="jardin"] .btn { border: 3px solid var(--line); border-radius: 14px; min-height: 52px; color: var(--text); background: var(--suave); box-shadow: inset 0 -5px 0 rgba(60, 30, 60, 0.16); padding: 0 10px 3px; }
+[data-skin="jardin"] .btn.primary { background: var(--accent); color: var(--on-accent); }
+[data-skin="jardin"] .btn:active { box-shadow: inset 0 4px 0 rgba(60, 30, 60, 0.16); padding: 3px 10px 0; transform: none; }
+[data-skin="jardin"] .tab { color: var(--text); border-radius: 12px; border: 3px solid transparent; padding: 0 8px; }
+[data-skin="jardin"] .tab[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--line); box-shadow: none; }
+[data-skin="jardin"] .icon-btn { width: 48px; height: 48px; background: var(--suave); border: 3px solid var(--line); border-radius: 14px; box-shadow: inset 0 -5px 0 rgba(60, 30, 60, 0.16); padding: 0 0 4px; }
+[data-skin="jardin"] .icon-btn:active { box-shadow: inset 0 4px 0 rgba(60, 30, 60, 0.16); padding: 4px 0 0; }
+[data-skin="jardin"] .icon-btn.small { background: none; border: 0; box-shadow: none; padding: 0; }
+
+/* Íconos: se tapan los dibujados por código con los del kit */
+[data-skin="jardin"] i[data-icon] { background: center / contain no-repeat; filter: var(--icono); }
+[data-skin="jardin"] i[data-icon] svg { display: none; }
+[data-skin="jardin"] i[data-icon="gear"] { background-image: url("assets/jardin/engranaje.png"); filter: none; }
+[data-skin="jardin"] .icon-btn i[data-icon="gear"] { width: 30px; height: 32px; }
+[data-skin="jardin"] .panel-head > i { width: 34px; height: 34px; }
+[data-skin="jardin"] i[data-icon="list"] { background-image: url("assets/jardin/tareas.png"); filter: none; }
+[data-skin="jardin"] #closeSettings i { width: 38px; height: 40px; background-image: url("assets/jardin/cerrar.png"); filter: none; }
+[data-skin="jardin"] i[data-icon="close"] { background-image: url("assets/jardin/cruz.png"); }
+[data-skin="jardin"] i[data-icon="check"] { background-image: url("assets/jardin/tilde.png"); filter: none; }
+[data-skin="jardin"] i[data-icon="left"] { background-image: url("assets/jardin/izq.png"); }
+[data-skin="jardin"] i[data-icon="right"] { background-image: url("assets/jardin/der.png"); }
+[data-skin="jardin"] i[data-icon="play"] { background-image: url("assets/jardin/seguir.png"); }
+[data-skin="jardin"] i[data-icon="alarm"] { background-image: url("assets/jardin/alarma.png"); }
+[data-skin="jardin"] i[data-icon="button"] { background-image: url("assets/jardin/boton.png"); }
+[data-skin="jardin"] i[data-icon="note"] { background-image: url("assets/jardin/nota.png"); }
+[data-skin="jardin"] i[data-icon="bell"] { background-image: url("assets/jardin/aviso.png"); }
+[data-skin="jardin"] i[data-icon="moon"] { background-image: url("assets/jardin/noche.png"); }
+[data-skin="jardin"] .row > i[data-icon] { width: 26px; height: 24px; }
+
+/* Paneles: hoja crema con encabezado del color de la escena */
+[data-skin="jardin"] .panel { background: none; border: solid transparent; border-width: 8px 8px 12px; border-radius: 0; border-image: var(--crema) 30 28 32 fill / 15px 14px 16px stretch; }
+[data-skin="jardin"] dialog.panel { overflow: auto; }
+[data-skin="jardin"] .panel-head { border: 3px solid var(--line); border-radius: 12px; min-height: 54px; padding: 4px 12px; }
+[data-skin="jardin"] .task-form input, [data-skin="jardin"] .stepper { border-width: 3px; }
+[data-skin="jardin"] .task-form input { border-radius: 14px; min-height: 50px; }
+[data-skin="jardin"] .task-form .btn { min-height: 50px; }
+[data-skin="jardin"] .task { border-radius: 12px; border-width: 3px; }
+[data-skin="jardin"] .task .box { border: 3px solid var(--line); border-radius: 7px; width: 26px; height: 26px; }
+[data-skin="jardin"] .task .box i { width: 18px; height: 16px; }
+[data-skin="jardin"] .switch { border: 3px solid var(--line); background: var(--field); height: 28px; }
+[data-skin="jardin"] .switch::before { background: var(--line); }
+[data-skin="jardin"] .toggle[aria-checked="true"] .switch { border-color: var(--line); }
+[data-skin="jardin"] .toggle[aria-checked="true"] .switch::before { background: #fff7e4; box-shadow: 0 0 0 2px #745573; transform: translateX(20px); }

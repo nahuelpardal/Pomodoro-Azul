@@ -4,15 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Pomodoro</title>
-  <meta name="theme-color" content="#1f3a2a">
+  <meta name="theme-color" content="#b0f9d0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Pomodoro">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icons/icon-192.png">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" type="image/png" href="icons/favicon.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="jardin.css">
+  <script src="config.js"></script>
+  <script>
+    // Tema visual. Se puede probar otro sin tocar nada con ?skin=pixel o ?skin=jardin
+    document.documentElement.dataset.skin = (/[?&]skin=(\w+)/.exec(location.search) || [])[1] || CONFIG.skin;
+  </script>
 </head>
 <body data-mode="focus" data-theme="dark">
   <main class="app">
@@ -38,7 +44,7 @@
         <button class="btn secondary" id="skipBtn"></button>
       </div>
 
-      <div class="today" id="today"><span id="todayLabel"></span>: <strong id="todayCount">0</strong></div>
+      <div class="today" id="today"><img src="assets/sprites/pomodoro.png" width="36" height="36" alt=""><p><span id="todayLabel"></span>: <strong id="todayCount">0</strong></p></div>
 
       <div class="debug" id="debug" hidden>
         <button class="btn secondary" data-cheat="5s">Quedan 5 s</button>
@@ -70,10 +76,8 @@
       <div id="toggles"></div>
       <p class="hint" id="notifyHint" role="status" hidden></p>
     </div>
-    <canvas id="settingsScene" width="240" height="66" aria-hidden="true"></canvas>
   </dialog>
 
-  <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
