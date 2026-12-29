@@ -69,9 +69,11 @@ En el celular: 5 toques seguidos en "Pomodoros de hoy", o abrir el link con `?de
 
 ## Tema visual
 
-`skin` en `config.js`: `"jardin"` o `"pixel"`. Para comparar sin cambiar nada, abrí el link con `?skin=pixel` al final.
+`skin` en `config.js`: `"sprout"`, `"jardin"` o `"pixel"`. Para comparar sin cambiar nada, abrí el link con `?skin=pixel` al final.
 
 ## Créditos
+
+Interfaz del tema sprout: [Sprout Lands UI Pack](https://cupnooble.itch.io), de Cup Nooble, versión gratuita. Solo para uso no comercial; los archivos del pack no se pueden redistribuir.
 
 UI Sound Effects by [lolurio](https://lolurio.itch.io/), licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (convertidos a MP3).
 

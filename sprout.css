@@ -1,0 +1,67 @@
+/* Tema "sprout": Sprout Lands UI Pack, de Cup Nooble (https://cupnooble.itch.io).
+   Se activa con  skin: "sprout"  en config.js.
+   Los PNG están ampliados x6 y se muestran a 2 px por píxel del dibujo. */
+[data-skin="sprout"] body { --u: url("assets/sprout/boton-estudio.png"); --ua: url("assets/sprout/boton-estudio-ap.png"); cursor: url("assets/sprout/garra.png") 6 4, auto; }
+[data-skin="sprout"] body[data-mode="short"] { --u: url("assets/sprout/boton-corto.png"); --ua: url("assets/sprout/boton-corto-ap.png"); }
+[data-skin="sprout"] body[data-mode="long"] { --u: url("assets/sprout/boton-largo.png"); --ua: url("assets/sprout/boton-largo-ap.png"); }
+[data-skin="sprout"] body[data-theme="light"] {
+  --text: #54352f; --muted: #70463a; --panel: #dcb98a; --field: #f3e3c0; --line: #a8765a; --on-accent: #3f2832;
+  --b: url("assets/sprout/boton.png"); --ba: url("assets/sprout/boton-ap.png"); --hoja: url("assets/sprout/panel.png"); --campo: url("assets/sprout/campo.png");
+}
+[data-skin="sprout"] body[data-theme="dark"] {
+  --text: #f6e8cb; --muted: #d6bfa9; --panel: #4b3642; --field: #35252f; --line: #8a6a78; --on-accent: #2e1c26;
+  --b: url("assets/sprout/boton-noche.png"); --ba: url("assets/sprout/boton-noche-ap.png"); --hoja: url("assets/sprout/panel-noche.png"); --campo: url("assets/sprout/campo-noche.png");
+}
+[data-skin="sprout"] button { cursor: url("assets/sprout/garra-dedo.png") 6 4, pointer; }
+
+/* Botones */
+[data-skin="sprout"] .btn, [data-skin="sprout"] .icon-btn, [data-skin="sprout"] .tab { background: none; border: solid transparent; border-width: 10px 10px 14px; border-radius: 0; line-height: 1; }
+[data-skin="sprout"] .btn { min-height: 52px; padding: 0 4px; }
+[data-skin="sprout"] .btn.secondary, [data-skin="sprout"] .icon-btn { border-image: var(--b) 30 30 42 fill / 10px 10px 14px stretch; }
+[data-skin="sprout"] .btn.primary, [data-skin="sprout"] .tab[aria-pressed="true"] { border-image: var(--u) 30 30 42 fill / 10px 10px 14px stretch; }
+[data-skin="sprout"] .btn:active { transform: translateY(2px); }
+[data-skin="sprout"] .btn.secondary:active, [data-skin="sprout"] .icon-btn:active { border-image: var(--ba) 30 fill / 10px stretch; }
+[data-skin="sprout"] .btn.primary:active { border-image: var(--ua) 30 fill / 10px stretch; }
+[data-skin="sprout"] .tab { color: var(--text); padding: 0; min-height: 48px; }
+[data-skin="sprout"] .tab[aria-pressed="true"] { color: var(--on-accent); box-shadow: none; }
+[data-skin="sprout"] .icon-btn { width: 48px; height: 50px; }
+
+/* Íconos del pack como máscara: toman el color del texto */
+[data-skin="sprout"] i[data-icon] { width: 20px; height: 20px; }
+[data-skin="sprout"] i[data-icon="gear"], [data-skin="sprout"] i[data-icon="close"], [data-skin="sprout"] i[data-icon="check"] { width: 32px; height: 32px; margin: -6px; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
+[data-skin="sprout"] i[data-icon="gear"] svg, [data-skin="sprout"] i[data-icon="close"] svg, [data-skin="sprout"] i[data-icon="check"] svg { display: none; }
+[data-skin="sprout"] i[data-icon="gear"] { --i: url("assets/sprout/tuerca.png"); }
+[data-skin="sprout"] i[data-icon="close"] { --i: url("assets/sprout/cruz.png"); }
+[data-skin="sprout"] i[data-icon="check"] { --i: url("assets/sprout/tilde.png"); }
+[data-skin="sprout"] .stepper button i { width: 12px; height: 12px; }
+
+/* Escena: marco de madera */
+[data-skin="sprout"] .stage { background: none; border: 14px solid transparent; border-radius: 0; border-image: url("assets/sprout/marco.png") 42 / 14px stretch; box-shadow: none; }
+
+/* Pomodoros del ciclo: barritas */
+[data-skin="sprout"] .dots { gap: 6px; }
+[data-skin="sprout"] .dots span { width: 8px; height: 24px; border: 0; border-radius: 0; background: url("assets/sprout/pip-no.png") center / 100% 100% no-repeat; }
+[data-skin="sprout"] .dots span.done { background-image: url("assets/sprout/pip-si.png"); }
+
+/* Paneles */
+[data-skin="sprout"] .panel { background: none; border: 10px solid transparent; border-radius: 0; border-image: var(--hoja) 30 fill / 10px stretch; }
+[data-skin="sprout"] dialog.panel { overflow: auto; }
+[data-skin="sprout"] .panel-head { background: none; border: solid transparent; border-width: 10px 10px 14px; border-image: var(--u) 30 30 42 fill / 10px 10px 14px stretch; min-height: 54px; padding: 0 4px; margin: -2px; }
+[data-skin="sprout"] .panel-head > * { margin-top: -8px; margin-bottom: -8px; }
+[data-skin="sprout"] .icon-btn.small { border-image: none; border: 0; color: inherit; margin-right: -4px; }
+[data-skin="sprout"] .task-form { padding: 14px 6px 8px; }
+[data-skin="sprout"] .task-form input { background: none; border: 10px solid transparent; border-radius: 0; border-image: var(--campo) 30 fill / 10px stretch; padding: 0 2px; min-height: 52px; }
+[data-skin="sprout"] .task-form input:focus-visible { outline-offset: -4px; }
+[data-skin="sprout"] .tasks .hint { padding: 6px 8px 8px; }
+[data-skin="sprout"] .task-list { padding: 0; }
+[data-skin="sprout"] .task { border: 6px solid transparent; border-radius: 0; }
+[data-skin="sprout"] .task.active { background: none; border-image: var(--campo) 30 fill / 10px stretch; }
+[data-skin="sprout"] .task button { min-height: 40px; }
+[data-skin="sprout"] .task .box { width: 32px; height: 32px; border: 0; background: url("assets/sprout/casilla.png") center / contain no-repeat; color: #54352f; }
+[data-skin="sprout"] .task.done .box { background: url("assets/sprout/casilla.png") center / contain no-repeat; color: #4e8a34; }
+[data-skin="sprout"] .settings-body { padding: 10px 6px 4px; }
+[data-skin="sprout"] .stepper { background: none; border: solid transparent; border-width: 4px 8px; border-radius: 0; border-image: var(--campo) 30 fill / 10px stretch; }
+[data-skin="sprout"] .switch, [data-skin="sprout"] .toggle[aria-checked="true"] .switch { width: 56px; height: 36px; border: 0; border-radius: 0; background: url("assets/sprout/llave-no.png") center / contain no-repeat; }
+[data-skin="sprout"] .toggle[aria-checked="true"] .switch { background-image: url("assets/sprout/llave-si.png"); }
+[data-skin="sprout"] .switch::before { display: none; }
+[data-skin="sprout"] .row > i[data-icon] { margin: 0 4px; }

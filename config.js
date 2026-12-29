@@ -6,7 +6,7 @@
 const CONFIG = {
   // Subí este número cada vez que cambies sprites o sonidos,
   // así el celular descarga la versión nueva en vez de usar la guardada.
-  version: "13",
+  version: "14",
 
   // ---------- Escena ----------
   // Tamaño de la escena y de cada frame de las animaciones.
@@ -119,8 +119,9 @@ const CONFIG = {
 
   // ---------- Tema visual ----------
   // "jardin": Garden cozy kit (assets/jardin/ y jardin.css)
+  // "sprout": Sprout Lands UI (assets/sprout/ y sprout.css)
   // "pixel":  el estilo anterior, plano
-  skin: "jardin",
+  skin: "sprout",
 
   // ---------- Colores por modo (oscuro y claro) ----------
   themes: {
@@ -136,6 +137,20 @@ const CONFIG = {
       long: {
         dark: { accent: "#5f9fd6", bg: "#232b47" },
         light: { accent: "#5a9ad2", bg: "#c9edff" },
+      },
+    },
+    sprout: {
+      focus: {
+        dark: { accent: "#8ccb62", bg: "#2c3a30" },
+        light: { accent: "#8ccb62", bg: "#cfe3a8" },
+      },
+      short: {
+        dark: { accent: "#dd9a63", bg: "#3b2b28" },
+        light: { accent: "#dd9a63", bg: "#f4e6c4" },
+      },
+      long: {
+        dark: { accent: "#79b3d9", bg: "#232f47" },
+        light: { accent: "#79b3d9", bg: "#b5dbe6" },
       },
     },
     pixel: {
