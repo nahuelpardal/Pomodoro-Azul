@@ -1,7 +1,7 @@
 /* Tema "sprout": Sprout Lands UI Pack, de Cup Nooble (https://cupnooble.itch.io).
    Se activa con  skin: "sprout"  en config.js.
    Los PNG están ampliados x6 y se muestran a 2 px por píxel del dibujo. */
-[data-skin="sprout"] body { --u: url("assets/sprout/boton-estudio.png"); --ua: url("assets/sprout/boton-estudio-ap.png"); cursor: url("assets/sprout/garra.png") 6 4, auto; }
+[data-skin="sprout"] body { --u: url("assets/sprout/boton-estudio.png"); --ua: url("assets/sprout/boton-estudio-ap.png"); }
 [data-skin="sprout"] body[data-mode="short"] { --u: url("assets/sprout/boton-corto.png"); --ua: url("assets/sprout/boton-corto-ap.png"); }
 [data-skin="sprout"] body[data-mode="long"] { --u: url("assets/sprout/boton-largo.png"); --ua: url("assets/sprout/boton-largo-ap.png"); }
 [data-skin="sprout"] body[data-theme="light"] {
@@ -12,7 +12,6 @@
   --text: #f6e8cb; --muted: #d6bfa9; --panel: #4b3642; --field: #35252f; --line: #8a6a78; --on-accent: #2e1c26;
   --b: url("assets/sprout/boton-noche.png"); --ba: url("assets/sprout/boton-noche-ap.png"); --hoja: url("assets/sprout/panel-noche.png"); --campo: url("assets/sprout/campo-noche.png");
 }
-[data-skin="sprout"] button { cursor: url("assets/sprout/garra-dedo.png") 6 4, pointer; }
 
 /* Botones */
 [data-skin="sprout"] .btn, [data-skin="sprout"] .icon-btn, [data-skin="sprout"] .tab { background: none; border: solid transparent; border-width: 10px 10px 14px; border-radius: 0; line-height: 1; }

@@ -1,2 +1,3 @@
-# Temas originales sin comprimir: la página usa los de assets/music/
+# Audios originales: la página usa los de assets/music/ y assets/sfx/
+/*.mp3
 /assets/*.mp3

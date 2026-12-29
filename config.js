@@ -6,7 +6,7 @@
 const CONFIG = {
   // Subí este número cada vez que cambies sprites o sonidos,
   // así el celular descarga la versión nueva en vez de usar la guardada.
-  version: "14",
+  version: "15",
 
   // ---------- Escena ----------
   // Tamaño de la escena y de cada frame de las animaciones.
