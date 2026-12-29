@@ -6,36 +6,27 @@
 const CONFIG = {
   // Subí este número cada vez que cambies sprites o sonidos,
   // así el celular descarga la versión nueva en vez de usar la guardada.
-  version: "1",
+  version: "2",
 
-  // ---------- Escena (fondo) ----------
+  // ---------- Escena ----------
+  // Tamaño de la escena y de cada frame de las animaciones.
   scene: {
     width: 320,
     height: 240,
-    background: "assets/sprites/fondo.png",
   },
 
-  // ---------- Personaje ----------
-  // Todos los frames miden lo mismo. (x, y) es la esquina superior
-  // izquierda del frame dentro de la escena de 320x240.
-  character: {
-    frameWidth: 128,
-    frameHeight: 128,
-    x: 96,
-    y: 96,
-  },
-
-  // ---------- Sprites ----------
-  // Cada uno es una tira horizontal: frames x frameWidth de ancho.
-  //   focus: gato estudiando (durante el foco)
-  //   rest:  gato durmiendo en la silla (durante los descansos)
-  //   wake:  (opcional) se despierta al terminar un descanso y
-  //          se pasa a "focus". Se reproduce una sola vez.
-  //          Si no querés esta animación, borrá el bloque "wake".
+  // ---------- Animaciones (una escena completa por modo) ----------
+  // Cada PNG es una tira horizontal con todos los frames, uno al lado
+  // del otro: ancho total = frames x 320, alto = 240.
+  //   focus: mientras estudia
+  //   short: descanso corto
+  //   long:  descanso largo
+  // El ancho de cada frame se calcula solo (ancho del PNG / frames),
+  // así que si cambiás la tira solo tenés que actualizar "frames".
   sprites: {
-    focus: { src: "assets/sprites/gato-estudiando.png", frames: 8, fps: 7 },
-    rest: { src: "assets/sprites/gato-durmiendo.png", frames: 6, fps: 3 },
-    wake: { src: "assets/sprites/gato-despierta.png", frames: 6, fps: 9 },
+    focus: { src: "assets/sprites/estudiando.png", frames: 12, fps: 8 },
+    short: { src: "assets/sprites/descanso-corto.png", frames: 14, fps: 6 },
+    long: { src: "assets/sprites/descanso-largo.png", frames: 11, fps: 5 },
   },
 
   // ---------- Audio ----------
@@ -75,8 +66,8 @@ const CONFIG = {
 
   // ---------- Colores por modo ----------
   theme: {
-    focus: { accent: "#ff7a59", bg: "#241f3a" },
-    short: { accent: "#5ed3b0", bg: "#1b2f3a" },
-    long: { accent: "#79aaff", bg: "#1b2548" },
+    focus: { accent: "#7ed957", bg: "#1f3a2a" },
+    short: { accent: "#e0b45a", bg: "#2b2a1b" },
+    long: { accent: "#79aaff", bg: "#0b1a33" },
   },
 };

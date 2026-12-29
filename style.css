@@ -1,15 +1,15 @@
 :root {
-  --bg: #241f3a;
-  --accent: #ff7a59;
+  --bg: #1f3a2a;
+  --accent: #7ed957;
   --text: #f4f1ff;
   --muted: #a9a3c7;
   --panel: rgba(255, 255, 255, 0.07);
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Courier New", monospace;
 }
 
-body[data-mode="focus"] { --bg: #241f3a; --accent: #ff7a59; }
-body[data-mode="short"] { --bg: #1b2f3a; --accent: #5ed3b0; }
-body[data-mode="long"]  { --bg: #1b2548; --accent: #79aaff; }
+body[data-mode="focus"] { --bg: #1f3a2a; --accent: #7ed957; }
+body[data-mode="short"] { --bg: #2b2a1b; --accent: #e0b45a; }
+body[data-mode="long"]  { --bg: #0b1a33; --accent: #79aaff; }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 button { touch-action: manipulation; }

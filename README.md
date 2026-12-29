@@ -1,21 +1,18 @@
 # Pomodoro con gatito
 
-Un pomodoro web (funciona en PC y celular) con un gatito que **estudia** durante el foco y **duerme en la silla** durante los descansos. Se puede instalar en el iPhone como si fuera una app.
+Un pomodoro web (funciona en PC y celular) con un gatito que tiene una escena animada distinta para el foco, el descanso corto y el descanso largo. Se puede instalar en el iPhone como si fuera una app.
 
-## Cómo reemplazar los dibujos de prueba
+## Animaciones
 
-Los PNG de `assets/sprites/` son placeholders. Reemplazalos por los tuyos **con el mismo nombre** (o cambiá los nombres en `config.js`):
+Cada modo tiene su escena completa, en una tira horizontal de frames de **320×240 px** (ancho total = frames × 320, alto = 240), en `assets/sprites/`:
 
-| Archivo | Tamaño | Notas |
-|---|---|---|
-| `fondo.png` | 320×240 | La escena completa |
-| `gato-estudiando.png` | 8 frames de 128×128 en una fila (1024×128) | 7 FPS |
-| `gato-durmiendo.png` | 6 frames de 128×128 en una fila (768×128) | 3 FPS |
-| `gato-despierta.png` | 6 frames de 128×128 en una fila (768×128) | Opcional. Se reproduce una vez al terminar un descanso. 9 FPS |
+| Archivo | Modo | Frames | FPS |
+|---|---|---|---|
+| `estudiando.png` | Foco | 12 | 8 |
+| `descanso-corto.png` | Descanso corto | 14 | 6 |
+| `descanso-largo.png` | Descanso largo | 11 | 5 |
 
-Si tu tira tiene otra cantidad de frames o querés otra velocidad, cambialo en `config.js` (`frames` y `fps`). Si el personaje queda desubicado, ajustá `character.x` y `character.y`.
-
-PNG con fondo transparente en los gatos, sin suavizado (antialiasing) al exportar.
+Si cambiás una tira, actualizá `frames` (y `fps` si querés otra velocidad) en `config.js`. El ancho de cada frame se calcula solo. Mientras el timer está en pausa, la escena queda quieta en el primer frame.
 
 ## Sonidos
 

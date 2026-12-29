@@ -11,8 +11,6 @@
 
   const W = C.scene.width;
   const H = C.scene.height;
-  const FW = C.character.frameWidth;
-  const FH = C.character.frameHeight;
   const STORE_KEY = "pomodoro-gato-v1";
   const MODES = ["focus", "short", "long"];
 
@@ -91,38 +89,27 @@
     rec.img.src = src;
     imgs[key] = rec;
   }
-  loadImg("bg", C.scene.background);
   Object.keys(C.sprites).forEach((k) => loadImg(k, C.sprites[k].src));
 
-  const baseKey = () => (mode === "focus" ? "focus" : "rest");
-  let anim = { key: baseKey(), t0: performance.now(), once: false };
-
-  function playAnim(key, once) {
-    anim = { key, t0: performance.now(), once: !!once };
-  }
+  // Cada modo (focus, short, long) tiene su propia animación de escena completa.
+  let animStart = performance.now();
 
   function draw(now) {
     ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, W, H);
 
-    if (imgs.bg.ok) ctx.drawImage(imgs.bg.img, 0, 0, W, H);
-    else { ctx.fillStyle = "#3b3560"; ctx.fillRect(0, 0, W, H); }
-
-    const s = C.sprites[anim.key];
-    const rec = imgs[anim.key];
+    const s = C.sprites[mode];
+    const rec = imgs[mode];
     if (s && rec && rec.ok) {
-      let frame = Math.floor(((now - anim.t0) / 1000) * s.fps);
-      if (anim.once) {
-        if (frame >= s.frames) {
-          frame = s.frames - 1;
-          playAnim(baseKey(), false);
-        }
-      } else if (!running) {
-        frame = 0; // en pausa el gato queda quieto
-      } else {
-        frame = frame % s.frames;
-      }
-      ctx.drawImage(rec.img, frame * FW, 0, FW, FH, C.character.x, C.character.y, FW, FH);
+      // El ancho de cada frame sale del PNG: ancho total / cantidad de frames.
+      const fw = rec.img.naturalWidth / s.frames;
+      const fh = rec.img.naturalHeight;
+      // En pausa la escena queda quieta en el primer frame.
+      const frame = running
+        ? Math.floor(((now - animStart) / 1000) * s.fps) % s.frames
+        : 0;
+      ctx.drawImage(rec.img, Math.floor(frame * fw), 0, Math.floor(fw), fh, 0, 0, W, H);
     }
     requestAnimationFrame(draw);
   }
@@ -264,12 +251,9 @@
 
   // ---------- Lógica del timer ----------
   function setMode(next) {
-    const prev = mode;
     mode = next;
     remainingMs = dur(mode);
-    const wakeOk = C.sprites.wake && imgs.wake && imgs.wake.ok;
-    if (prev !== "focus" && next === "focus" && wakeOk) playAnim("wake", true);
-    else playAnim(baseKey(), false);
+    animStart = performance.now();
     renderAll();
   }
 

@@ -13,7 +13,6 @@ const ASSETS = [
   "manifest.json",
   "icons/icon-192.png",
   "icons/icon-512.png",
-  CONFIG.scene.background,
 ]
   .concat(Object.keys(CONFIG.sprites).map((k) => CONFIG.sprites[k].src))
   .concat([CONFIG.audio.alarm, CONFIG.audio.musicFocus, CONFIG.audio.musicRest].filter(Boolean));
