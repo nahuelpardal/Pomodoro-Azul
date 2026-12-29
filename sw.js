@@ -10,6 +10,8 @@ const ASSETS = [
   "style.css",
   "config.js",
   "app.js",
+  "ticker.js",
+  "assets/fonts/boldpixels.woff2",
   "manifest.json",
   "icons/icon-192.png",
   "icons/icon-512.png",
@@ -20,7 +22,7 @@ const ASSETS = [
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE)
-      .then((cache) => Promise.all(ASSETS.map((url) => cache.add(url).catch(() => {}))))
+      .then((cache) => Promise.all(ASSETS.map((url) => cache.add(new Request(url, { cache: "reload" })).catch(() => {}))))
       .then(() => self.skipWaiting())
   );
 });
@@ -30,6 +32,15 @@ self.addEventListener("activate", (event) => {
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
+  );
+});
+
+// Tocar la notificación trae la app al frente.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true })
+      .then((list) => (list.length ? list[0].focus() : self.clients.openWindow("./")))
   );
 });
 

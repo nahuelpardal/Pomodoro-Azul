@@ -8,9 +8,9 @@ Cada modo tiene su escena completa, en una tira horizontal de frames de **320×2
 
 | Archivo | Modo | Frames | FPS |
 |---|---|---|---|
-| `estudiando.png` | Foco | 12 | 8 |
-| `descanso-corto.png` | Descanso corto | 14 | 6 |
-| `descanso-largo.png` | Descanso largo | 11 | 5 |
+| `estudiando.png` | Foco | 12 | 10 |
+| `descanso-corto.png` | Descanso corto | 14 | 10 |
+| `descanso-largo.png` | Descanso largo | 11 | 10 |
 
 Si cambiás una tira, actualizá `frames` (y `fps` si querés otra velocidad) en `config.js`. El ancho de cada frame se calcula solo. Mientras el timer está en pausa, la escena queda quieta en el primer frame.
 
@@ -52,3 +52,22 @@ Abrir `index.html` con doble clic anda para ver la interfaz y las animaciones. P
 ## Atajos en PC
 
 `Espacio`: iniciar o pausar.
+
+## Ajustes, notificaciones y tareas
+
+- Los ajustes se guardan al instante. Los valores iniciales están en `defaults`, en `config.js`.
+- **Notificaciones:** se activan desde Ajustes y avisan cuando la página no está a la vista. En PC la pestaña tiene que seguir abierta. En iPhone hace falta instalar la app (iOS 16.4 o más) y no llegan con la pantalla bloqueada: para eso haría falta un servidor de push.
+- **Tareas:** la tarea elegida suma los pomodoros terminados. Se guardan en cada dispositivo, no se sincronizan entre PC y celular.
+
+## Trucos para probar
+
+- `1`: estudio, `2`: descanso corto, `3`: descanso largo.
+- `9`: que queden 5 segundos.
+- `0`: último pomodoro del ciclo.
+- `D`: muestra u oculta los botones de prueba.
+
+En el celular: 5 toques seguidos en "Pomodoros de hoy", o abrir el link con `?debug` al final.
+
+## Créditos
+
+Tipografía: [BoldPixels](https://yukipixels.itch.io/boldpixels), de YukiPixels, con licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en). Convertida de TTF a WOFF2.

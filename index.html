@@ -14,56 +14,63 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="style.css">
 </head>
-<body data-mode="focus">
+<body data-mode="focus" data-theme="dark">
   <main class="app">
-    <header class="top">
-      <div class="mode" id="modeLabel">Foco</div>
-      <button class="icon-btn" id="settingsBtn" aria-label="Ajustes">&#9881;</button>
-    </header>
+    <section class="timer">
+      <header class="top">
+        <nav class="tabs" id="tabs" aria-label="Modo">
+          <button class="tab" data-mode="focus"></button>
+          <button class="tab" data-mode="short"></button>
+          <button class="tab" data-mode="long"></button>
+        </nav>
+        <button class="icon-btn" id="settingsBtn" aria-label="Ajustes"><i data-icon="gear"></i></button>
+      </header>
 
-    <div class="stage" id="stage">
-      <canvas id="scene" aria-label="Escena del gatito"></canvas>
-    </div>
+      <div class="stage"><canvas id="scene" role="img" aria-label="Escena del gatito"></canvas></div>
 
-    <div class="time" id="time" role="timer" aria-live="off">25:00</div>
+      <div class="time" id="time" role="timer" aria-live="off"></div>
+      <div class="now-task" id="nowTask" hidden></div>
+      <div class="dots" id="dots" aria-label="Pomodoros del ciclo"></div>
 
-    <div class="dots" id="dots" aria-label="Pomodoros del ciclo"></div>
+      <div class="controls">
+        <button class="btn secondary" id="resetBtn"></button>
+        <button class="btn primary" id="startBtn"></button>
+        <button class="btn secondary" id="skipBtn"></button>
+      </div>
 
-    <div class="controls">
-      <button class="btn secondary" id="resetBtn">Reiniciar</button>
-      <button class="btn primary" id="startBtn">Iniciar</button>
-      <button class="btn secondary" id="skipBtn">Saltar</button>
-    </div>
+      <div class="today" id="today"><span id="todayLabel"></span>: <strong id="todayCount">0</strong></div>
 
-    <div class="today"><span id="todayLabel">Hoy</span>: <strong id="todayCount">0</strong></div>
+      <div class="debug" id="debug" hidden>
+        <button class="btn secondary" data-cheat="5s">Quedan 5 s</button>
+        <button class="btn secondary" data-cheat="lastcycle">Último pomodoro</button>
+      </div>
+    </section>
+
+    <section class="panel tasks" aria-labelledby="tasksTitle">
+      <header class="panel-head">
+        <i data-icon="list"></i><h2 id="tasksTitle">Tareas</h2>
+        <button class="link" id="clearDone" hidden>Borrar hechas</button>
+      </header>
+      <form id="taskForm" class="task-form">
+        <input id="taskInput" type="text" maxlength="120" placeholder="Agregar una tarea" aria-label="Nueva tarea" autocomplete="off" enterkeyhint="done">
+        <button class="btn primary" type="submit">Agregar</button>
+      </form>
+      <ul id="taskList" class="task-list"></ul>
+      <p class="hint" id="taskHint"></p>
+    </section>
   </main>
 
-  <dialog id="settings">
-    <form method="dialog" id="settingsForm">
-      <h2>Ajustes</h2>
-
-      <label>Foco (min)
-        <input type="number" id="setFocus" min="1" max="180" inputmode="numeric">
-      </label>
-      <label>Descanso corto (min)
-        <input type="number" id="setShort" min="1" max="60" inputmode="numeric">
-      </label>
-      <label>Descanso largo (min)
-        <input type="number" id="setLong" min="1" max="90" inputmode="numeric">
-      </label>
-      <label>Pomodoros antes del descanso largo
-        <input type="number" id="setCycles" min="1" max="12" inputmode="numeric">
-      </label>
-
-      <label class="check"><input type="checkbox" id="setAutostart"> Arrancar solo el siguiente tramo</label>
-      <label class="check"><input type="checkbox" id="setSound"> Alarma al terminar</label>
-      <label class="check"><input type="checkbox" id="setMusic"> Música de fondo</label>
-
-      <div class="dialog-actions">
-        <button type="button" class="btn secondary" id="cancelSettings">Cancelar</button>
-        <button type="submit" class="btn primary" id="saveSettings" value="save">Guardar</button>
-      </div>
-    </form>
+  <dialog id="settings" class="panel" aria-labelledby="settingsTitle">
+    <header class="panel-head">
+      <i data-icon="gear"></i><h2 id="settingsTitle">Ajustes</h2>
+      <button class="icon-btn small" id="closeSettings" aria-label="Cerrar"><i data-icon="close"></i></button>
+    </header>
+    <div class="settings-body">
+      <div id="steppers"></div>
+      <div id="toggles"></div>
+      <p class="hint" id="notifyHint" role="status" hidden></p>
+    </div>
+    <canvas id="settingsScene" width="240" height="66" aria-hidden="true"></canvas>
   </dialog>
 
   <script src="config.js"></script>

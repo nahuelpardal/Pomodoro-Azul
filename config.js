@@ -6,7 +6,7 @@
 const CONFIG = {
   // Subí este número cada vez que cambies sprites o sonidos,
   // así el celular descarga la versión nueva en vez de usar la guardada.
-  version: "2",
+  version: "6",
 
   // ---------- Escena ----------
   // Tamaño de la escena y de cada frame de las animaciones.
@@ -24,9 +24,9 @@ const CONFIG = {
   // El ancho de cada frame se calcula solo (ancho del PNG / frames),
   // así que si cambiás la tira solo tenés que actualizar "frames".
   sprites: {
-    focus: { src: "assets/sprites/estudiando.png", frames: 12, fps: 8 },
-    short: { src: "assets/sprites/descanso-corto.png", frames: 14, fps: 6 },
-    long: { src: "assets/sprites/descanso-largo.png", frames: 11, fps: 5 },
+    focus: { src: "assets/sprites/estudiando.png", frames: 12, fps: 10 },
+    short: { src: "assets/sprites/descanso-corto.png", frames: 14, fps: 10 },
+    long: { src: "assets/sprites/descanso-largo.png", frames: 11, fps: 10 },
   },
 
   // ---------- Audio ----------
@@ -47,27 +47,44 @@ const CONFIG = {
     short: 5,
     long: 15,
     cycles: 4, // pomodoros antes del descanso largo
-    autostart: false, // arrancar solo el siguiente tramo
+    autostart: true, // arrancar solo el siguiente tramo
     music: true,
     sound: true,
+    notify: false, // se activa desde Ajustes: el navegador exige pedir permiso
+    dark: true, // modo oscuro
   },
 
   // ---------- Textos ----------
   texts: {
-    focus: "A estudiar",
+    focus: "Estudio",
     short: "Descanso corto",
     long: "Descanso largo",
     start: "Iniciar",
     pause: "Pausar",
     reset: "Reiniciar",
     skip: "Saltar",
-    today: "Hoy",
+    today: "Pomodoros de hoy",
+    // Título y texto de la notificación, según el modo que EMPIEZA
+    notify: {
+      focus: ["A estudiar", "Terminó el descanso."],
+      short: ["Descanso corto", "Terminaste un pomodoro."],
+      long: ["Descanso largo", "Completaste el ciclo de pomodoros."],
+    },
   },
 
-  // ---------- Colores por modo ----------
+  // ---------- Colores por modo (oscuro y claro) ----------
   theme: {
-    focus: { accent: "#7ed957", bg: "#1f3a2a" },
-    short: { accent: "#e0b45a", bg: "#2b2a1b" },
-    long: { accent: "#79aaff", bg: "#0b1a33" },
+    focus: {
+      dark: { accent: "#7ed957", bg: "#1f3a2a" },
+      light: { accent: "#2f7d32", bg: "#cfeac4" },
+    },
+    short: {
+      dark: { accent: "#e0b45a", bg: "#2b2a1b" },
+      light: { accent: "#8f5f0c", bg: "#f3e3bd" },
+    },
+    long: {
+      dark: { accent: "#79aaff", bg: "#0b1a33" },
+      light: { accent: "#2b63c4", bg: "#c9dcf7" },
+    },
   },
 };
