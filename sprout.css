@@ -13,6 +13,14 @@
   --b: url("assets/sprout/boton-noche.png"); --ba: url("assets/sprout/boton-noche-ap.png"); --hoja: url("assets/sprout/panel-noche.png"); --campo: url("assets/sprout/campo-noche.png");
 }
 
+/* Marco de la escena: parecido al fondo de cada modo */
+[data-skin="sprout"] body { --marco: url("assets/sprout/marco-estudio.png"); }
+[data-skin="sprout"] body[data-mode="short"] { --marco: url("assets/sprout/marco-corto.png"); }
+[data-skin="sprout"] body[data-mode="long"] { --marco: url("assets/sprout/marco-largo.png"); }
+[data-skin="sprout"] body[data-theme="dark"] { --marco: url("assets/sprout/marco-estudio-noche.png"); }
+[data-skin="sprout"] body[data-theme="dark"][data-mode="short"] { --marco: url("assets/sprout/marco-corto-noche.png"); }
+[data-skin="sprout"] body[data-theme="dark"][data-mode="long"] { --marco: url("assets/sprout/marco-largo-noche.png"); }
+
 /* Botones */
 [data-skin="sprout"] .btn, [data-skin="sprout"] .icon-btn, [data-skin="sprout"] .tab { background: none; border: solid transparent; border-width: 10px 10px 14px; border-radius: 0; line-height: 1; }
 [data-skin="sprout"] .btn { min-height: 52px; padding: 0 4px; }
@@ -22,36 +30,46 @@
 [data-skin="sprout"] .btn.secondary:active, [data-skin="sprout"] .icon-btn:active { border-image: var(--ba) 30 fill / 10px stretch; }
 [data-skin="sprout"] .btn.primary:active { border-image: var(--ua) 30 fill / 10px stretch; }
 [data-skin="sprout"] .tab { color: var(--text); padding: 0; min-height: 48px; }
+@media (max-width: 480px), (max-width: 680px) and (orientation: landscape) { [data-skin="sprout"] .tabs .tab { border-left-width: 6px; border-right-width: 6px; } [data-skin="sprout"] .top-btns .icon-btn { width: 40px; height: 46px; } }
 [data-skin="sprout"] .tab[aria-pressed="true"] { color: var(--on-accent); box-shadow: none; }
 [data-skin="sprout"] .icon-btn { width: 48px; height: 50px; }
 
-/* Íconos del pack como máscara: toman el color del texto */
+/* Íconos del pack como máscara: toman el color del texto. Van incrustados porque
+   Chrome no deja usar un PNG como máscara al abrir la página con doble clic.
+   Originales: tuerca.png, cruz.png y tilde.png, en assets/sprout/ */
 [data-skin="sprout"] i[data-icon] { width: 20px; height: 20px; }
-[data-skin="sprout"] i[data-icon="gear"], [data-skin="sprout"] i[data-icon="close"], [data-skin="sprout"] i[data-icon="check"] { width: 32px; height: 32px; margin: -6px; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
-[data-skin="sprout"] i[data-icon="gear"] svg, [data-skin="sprout"] i[data-icon="close"] svg, [data-skin="sprout"] i[data-icon="check"] svg { display: none; }
-[data-skin="sprout"] i[data-icon="gear"] { --i: url("assets/sprout/tuerca.png"); }
-[data-skin="sprout"] i[data-icon="close"] { --i: url("assets/sprout/cruz.png"); }
-[data-skin="sprout"] i[data-icon="check"] { --i: url("assets/sprout/tilde.png"); }
+[data-skin="sprout"] i[data-icon="gear"], [data-skin="sprout"] i[data-icon="help"], [data-skin="sprout"] i[data-icon="close"], [data-skin="sprout"] i[data-icon="check"] { width: 32px; height: 32px; margin: -6px; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
+[data-skin="sprout"] i[data-icon="gear"] svg, [data-skin="sprout"] i[data-icon="help"] svg, [data-skin="sprout"] i[data-icon="close"] svg, [data-skin="sprout"] i[data-icon="check"] svg { display: none; }
+[data-skin="sprout"] i[data-icon="help"] { --i: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgAQMAAADYVuV7AAAABlBMVEX///////9VfPVsAAAAAnRSTlMA/1uRIrUAAABjSURBVHjatZIxDoAwDAOvpXuf1K/TH/GAIDNESJ2p8eRkOCl2wK1Dkk6grtsvQwH0um1ahZEuPDRgtk3AIl3QFSZaFhGmFrKIYsttwHTklvFzN1sLbo3wfQhduiw07/DDpTY9cwcXutuQKq8AAAAASUVORK5CYII="); }
+[data-skin="sprout"] i[data-icon="gear"] { --i: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgAQMAAADYVuV7AAAABlBMVEX///////9VfPVsAAAAAnRSTlMA/1uRIrUAAABhSURBVHjazZMxDoAwDAMvtDtPap8OP+IBqcxQkJiRh2aI7AxW7CiwerUEYPvOfpIp1dKgVoEiEMOgFoBe5HAKnNWTG+zS9XTTbi4CIB1FYsUrtInSZHtEH9Fdufk+a+W6AbMDGah1jQ+3AAAAAElFTkSuQmCC"); }
+[data-skin="sprout"] i[data-icon="close"] { --i: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgAQMAAADYVuV7AAAABlBMVEX///////9VfPVsAAAAAnRSTlMA/1uRIrUAAABiSURBVHjazZIxDoAgFEOf4I43wqPjjXDH1EFNmKUDHX7aP7ykSWFmJTWArEro/38CJKm+d5gWAFKJdQjQKUuS1Ay0BdDnLE1XgAMTzRfsTfPjGqa9qURpzvVeG5y7ab3T6gYn8yein9UiKgAAAABJRU5ErkJggg=="); }
+[data-skin="sprout"] i[data-icon="check"] { --i: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgAQMAAADYVuV7AAAABlBMVEX///////9VfPVsAAAAAnRSTlMA/1uRIrUAAABXSURBVHja5ZExCsAwDAPVunue5K+3P/IDAtehJWSPtmiyEBy2LO2iY0zoOedkyeQqYDbtdtB+BVAOWqNLQDddGpWSLnl2A8DVWwKUXF/4SnPRAuSj7aEXn8YgUSw7/9QAAAAASUVORK5CYII="); }
 [data-skin="sprout"] .stepper button i { width: 12px; height: 12px; }
 
 /* Escena: marco de madera */
-[data-skin="sprout"] .stage { background: none; border: 14px solid transparent; border-radius: 0; border-image: url("assets/sprout/marco.png") 42 / 14px stretch; box-shadow: none; }
+[data-skin="sprout"] .stage { background: none; border: 14px solid transparent; border-radius: 0; border-image: var(--marco) 42 / 14px stretch; box-shadow: none; }
 
-/* Pomodoros del ciclo: barritas */
+/* Ciclo: cuadrado = estudio, palito = descanso, cada uno con el color de su modo */
 [data-skin="sprout"] .dots { gap: 6px; }
-[data-skin="sprout"] .dots span { width: 8px; height: 24px; border: 0; border-radius: 0; background: url("assets/sprout/pip-no.png") center / 100% 100% no-repeat; }
-[data-skin="sprout"] .dots span.done { background-image: url("assets/sprout/pip-si.png"); }
+[data-skin="sprout"] .dots span { width: 24px; height: 24px; border: 0; border-radius: 0; background: url("assets/sprout/ciclo-estudio-no.png") center / 100% 100% no-repeat; }
+[data-skin="sprout"] .dots span.stick { width: 8px; }
+[data-skin="sprout"] .dots span.short { background-image: url("assets/sprout/ciclo-corto-no.png"); }
+[data-skin="sprout"] .dots span.long { background-image: url("assets/sprout/ciclo-largo-no.png"); }
+[data-skin="sprout"] .dots span.focus.done { background-image: url("assets/sprout/ciclo-estudio.png"); }
+[data-skin="sprout"] .dots span.short.done { background-image: url("assets/sprout/ciclo-corto.png"); }
+[data-skin="sprout"] .dots span.long.done { background-image: url("assets/sprout/ciclo-largo.png"); }
 
 /* Paneles */
 [data-skin="sprout"] .panel { background: none; border: 10px solid transparent; border-radius: 0; border-image: var(--hoja) 30 fill / 10px stretch; }
 [data-skin="sprout"] dialog.panel { overflow: auto; }
-[data-skin="sprout"] .panel-head { background: none; border: solid transparent; border-width: 10px 10px 14px; border-image: var(--u) 30 30 42 fill / 10px 10px 14px stretch; min-height: 54px; padding: 0 4px; margin: -2px; }
+[data-skin="sprout"] .panel-head { background: none; border: 10px solid transparent; border-image: var(--ua) 30 fill / 10px stretch; min-height: 48px; padding: 0 4px; margin: 2px; }
 [data-skin="sprout"] .panel-head > * { margin-top: -8px; margin-bottom: -8px; }
 [data-skin="sprout"] .icon-btn.small { border-image: none; border: 0; color: inherit; margin-right: -4px; }
-[data-skin="sprout"] .task-form { padding: 14px 6px 8px; }
+[data-skin="sprout"] .task-form { padding: 8px 4px; }
 [data-skin="sprout"] .task-form input { background: none; border: 10px solid transparent; border-radius: 0; border-image: var(--campo) 30 fill / 10px stretch; padding: 0 2px; min-height: 52px; }
 [data-skin="sprout"] .task-form input:focus-visible { outline-offset: -4px; }
-[data-skin="sprout"] .tasks .hint { padding: 6px 8px 8px; }
+[data-skin="sprout"] .tasks .hint { padding: 8px 8px 0; }
+[data-skin="sprout"] .help ul { padding: 10px 8px 8px 28px; }
 [data-skin="sprout"] .task-list { padding: 0; }
 [data-skin="sprout"] .task { border: 6px solid transparent; border-radius: 0; }
 [data-skin="sprout"] .task.active { background: none; border-image: var(--campo) 30 fill / 10px stretch; }

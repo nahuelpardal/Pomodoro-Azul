@@ -30,11 +30,18 @@
           <button class="tab" data-mode="short"></button>
           <button class="tab" data-mode="long"></button>
         </nav>
-        <button class="icon-btn" id="settingsBtn" aria-label="Ajustes"><i data-icon="gear"></i></button>
+        <div class="top-btns">
+          <button class="icon-btn" id="helpBtn" aria-label="Cómo funciona"><i data-icon="help"></i></button>
+          <button class="icon-btn" id="settingsBtn" aria-label="Ajustes"><i data-icon="gear"></i></button>
+        </div>
       </header>
 
       <div class="stage"><canvas id="scene" role="img" aria-label="Escena del gatito"></canvas></div>
 
+    </section>
+
+    <div class="side">
+    <section class="clock">
       <div class="time" id="time" role="timer" aria-live="off"></div>
       <div class="now-task" id="nowTask" hidden></div>
       <div class="dots" id="dots" aria-label="Pomodoros del ciclo"></div>
@@ -58,14 +65,26 @@
         <i data-icon="list"></i><h2 id="tasksTitle">Tareas</h2>
         <button class="link" id="clearDone" hidden>Borrar hechas</button>
       </header>
+      <p class="hint" id="taskHint"></p>
       <form id="taskForm" class="task-form">
         <input id="taskInput" type="text" maxlength="120" placeholder="Agregar una tarea" aria-label="Nueva tarea" autocomplete="off" enterkeyhint="done">
         <button class="btn primary" type="submit">Agregar</button>
       </form>
       <ul id="taskList" class="task-list"></ul>
-      <p class="hint" id="taskHint"></p>
     </section>
+
+    </div>
   </main>
+
+  <footer class="footer" id="footer"></footer>
+
+  <dialog id="help" class="panel help" aria-labelledby="helpTitle">
+    <header class="panel-head">
+      <i data-icon="help"></i><h2 id="helpTitle">Cómo funciona</h2>
+      <button class="icon-btn small" id="closeHelp" aria-label="Cerrar"><i data-icon="close"></i></button>
+    </header>
+    <ul id="helpText"></ul>
+  </dialog>
 
   <dialog id="settings" class="panel" aria-labelledby="settingsTitle">
     <header class="panel-head">
@@ -75,6 +94,12 @@
     <div class="settings-body">
       <div id="steppers"></div>
       <div id="toggles"></div>
+      <div class="own" id="own">
+        <div class="row"><span class="label">Tu música de estudio</span><button type="button" class="btn secondary" id="ownAdd">Elegir</button></div>
+        <input type="file" id="ownFile" accept="audio/*,.mp3,.m4a,.wav" multiple hidden>
+        <ul id="ownList"></ul>
+        <p class="hint" id="ownHint" role="status"></p>
+      </div>
       <p class="hint" id="notifyHint" role="status" hidden></p>
     </div>
   </dialog>

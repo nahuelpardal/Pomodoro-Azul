@@ -18,6 +18,7 @@ Si cambiás una tira, actualizá `frames` (y `fps` si querés otra velocidad) en
 
 Los temas están en `assets/music/` y la lista de cada modo en `audio.music`, en `config.js`. Se eligen al azar, sin repetir hasta que hayan sonado todos.
 
+- **Desde la página:** en Ajustes, "Tu música de estudio" guarda audios solo en ese dispositivo y reemplaza a los de estudio.
 - **Agregar un tema:** copiá el archivo (MP3 o M4A) a `assets/music/` y sumalo a la lista de su modo.
 - **Reemplazar un tema con el mismo nombre:** subí también `musicVersion`.
 - **Volumen y fundidos:** `musicVolume` y la sección `fade`, en `config.js`.

@@ -26,6 +26,7 @@
 /* Íconos: se tapan los dibujados por código con los del kit */
 [data-skin="jardin"] i[data-icon] { background: center / contain no-repeat; filter: var(--icono); }
 [data-skin="jardin"] i[data-icon] svg { display: none; }
+[data-skin="jardin"] i[data-icon="help"] svg { display: block; }
 [data-skin="jardin"] i[data-icon="gear"] { background-image: url("assets/jardin/engranaje.png"); filter: none; }
 [data-skin="jardin"] .icon-btn i[data-icon="gear"] { width: 30px; height: 32px; }
 [data-skin="jardin"] .panel-head > i { width: 34px; height: 34px; }
@@ -57,3 +58,4 @@
 [data-skin="jardin"] .switch::before { background: var(--line); }
 [data-skin="jardin"] .toggle[aria-checked="true"] .switch { border-color: var(--line); }
 [data-skin="jardin"] .toggle[aria-checked="true"] .switch::before { background: #fff7e4; box-shadow: 0 0 0 2px #745573; transform: translateX(20px); }
+@media (max-width: 480px), (max-width: 680px) and (orientation: landscape) { [data-skin="jardin"] .tabs .tab { padding: 0; border-left-width: 3px; border-right-width: 3px; } [data-skin="jardin"] .top-btns .icon-btn { width: 40px; height: 44px; } }

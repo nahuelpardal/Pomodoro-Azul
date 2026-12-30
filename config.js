@@ -6,7 +6,7 @@
 const CONFIG = {
   // Subí este número cada vez que cambies sprites o sonidos,
   // así el celular descarga la versión nueva en vez de usar la guardada.
-  version: "15",
+  version: "23",
 
   // ---------- Escena ----------
   // Tamaño de la escena y de cada frame de las animaciones.
@@ -35,17 +35,13 @@ const CONFIG = {
     // Temas de cada modo. Se eligen al azar, sin repetir hasta que
     // hayan sonado todos. Podés agregar o sacar los que quieras.
     music: {
-      focus: [
-        "assets/music/estudio-1.m4a",
-        "assets/music/estudio-2.m4a",
-        "assets/music/estudio-3.m4a",
-        "assets/music/estudio-4.m4a",
-      ],
+      focus: [], // sin música por ahora: sumá acá los temas de estudio
       short: ["assets/music/descanso-corto-1.m4a"],
       long: [
         "assets/music/descanso-largo-1.m4a",
         "assets/music/descanso-largo-2.m4a",
         "assets/music/descanso-largo-3.m4a",
+        "assets/music/descanso-largo-4.m4a",
       ],
     },
     // Los temas ya escuchados quedan guardados en el dispositivo. Subí este
@@ -109,6 +105,7 @@ const CONFIG = {
     reset: "Reiniciar",
     skip: "Saltar",
     today: "Pomodoros de hoy",
+    footer: "Te quiero mucho <3, Nahuelito",
     // Título y texto de la notificación, según el modo que EMPIEZA
     notify: {
       focus: ["A estudiar", "Terminó el descanso."],

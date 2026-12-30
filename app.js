@@ -141,16 +141,42 @@
     requestAnimationFrame(draw);
   }
 
+  // Misma condición que la de dos columnas en style.css.
+  const WIDE = window.matchMedia("(min-width: 1000px), (min-width: 560px) and (orientation: landscape)");
+  // La escena acompaña al desplazar la columna de la derecha.
+  function placeScene() {
+    const timer = document.querySelector(".timer");
+    timer.style.top = Math.max(12, (window.innerHeight - $("footer").offsetHeight - timer.offsetHeight) / 2) + "px";
+  }
+  // Agranda la escena todo lo que permite el lugar libre, medido en el momento.
   function fit() {
+    const app = document.querySelector(".app");
+    const css = getComputedStyle(app);
+    const px = (v) => parseFloat(v) || 0;
+    const size = (sel) => document.querySelector(sel).getBoundingClientRect();
     const stage = canvas.parentElement;
     const frame = stage.offsetWidth - stage.clientWidth; // ancho del marco
-    const wide = window.innerWidth >= 1000; // las tareas van al costado
-    const availW = Math.min(window.innerWidth - (wide ? 434 : 32) - frame, 960);
-    const availH = Math.max(160, window.innerHeight - 370 - (frame > 10 ? 80 : 0));
-    let s = Math.min(availW / W, availH / H);
-    if (s >= 2) s = Math.floor(s); // píxeles perfectos cuando hay espacio
+    const safe = getComputedStyle(document.body);
+    const gap = px(getComputedStyle(document.querySelector(".timer")).rowGap);
+
+    let availW = app.clientWidth - px(css.paddingLeft) - px(css.paddingRight) - frame;
+    let availH = window.innerHeight - px(safe.paddingTop) - px(safe.paddingBottom) - px(css.paddingTop) - frame - size(".top").height - gap - 6;
+    if (WIDE.matches) {
+      availW -= size(".side").width + px(css.columnGap);
+      availH -= px(css.paddingBottom) + size(".footer").height;
+    } else {
+      // En una columna tienen que entrar también el reloj y los botones.
+      const clock = size(".clock");
+      availH -= size(".controls").bottom - clock.top + px(css.rowGap) + 12;
+      availH = Math.max(availH, 170);
+    }
+    let s = Math.max(0.5, Math.min(availW / W, availH / H));
+    // Cada píxel del dibujo ocupa un número entero de píxeles de la pantalla.
+    const dpr = window.devicePixelRatio || 1;
+    if (s >= 2) s = Math.floor(s * dpr) / dpr;
     canvas.style.width = Math.floor(W * s) + "px";
     canvas.style.height = Math.floor(H * s) + "px";
+    placeScene();
   }
 
   // ---------- Audio ----------
@@ -341,11 +367,17 @@
     if (target === 0) d.stop = setTimeout(() => d.el.pause(), seconds * 1000 + 60);
   }
 
+  // Si hay música propia, reemplaza a la de estudio de config.js.
+  let own = []; // { id, name, url }
+  function trackList(m) {
+    return m === "focus" && own.length ? own.map((t) => t.url) : C.audio.music[m] || [];
+  }
+
   // Bolsa mezclada por modo: suenan todos antes de repetir alguno.
   const bags = {};
   const lastTrack = {};
   function nextTrack(m) {
-    const list = C.audio.music[m] || [];
+    const list = trackList(m);
     if (!bags[m] || !bags[m].length) {
       const bag = list.slice();
       for (let i = bag.length - 1; i > 0; i--) {
@@ -360,8 +392,11 @@
     return lastTrack[m];
   }
 
+  // Los temas de más de 10 minutos siguen desde donde quedaron.
+  const resumeAt = {};
   function playNext(seconds) {
     const old = deck;
+    if (old.mode && old.el.duration > 600) resumeAt[old.el.src] = old.el.currentTime;
     deck = decks[0] === old ? decks[1] : decks[0];
     if (old.level > 0) fadeTo(old, 0, seconds);
     clearTimeout(deck.stop);
@@ -383,14 +418,17 @@
       const left = d.el.duration - d.el.currentTime;
       if (d.el.duration > C.fade.music * 3 && left < C.fade.music) advance();
     });
+    d.el.addEventListener("loadedmetadata", () => {
+      const at = resumeAt[d.el.src];
+      if (at && d.el.duration > 600 && at < d.el.duration - 60) d.el.currentTime = at;
+    });
     d.el.addEventListener("ended", () => { if (d.el.src !== SILENCE) advance(); });
     // Si un tema no carga prueba con otro, sin insistir para siempre.
     d.el.addEventListener("error", () => { if (d.mode && ++failures <= 4) advance(); });
   });
 
   function updateMusic() {
-    const list = C.audio.music[mode] || [];
-    const on = running && settings.music && list.length > 0;
+    const on = running && settings.music && trackList(mode).length > 0;
     try {
       // En iPhone: que la música suene aunque esté el interruptor de silencio.
       if (navigator.audioSession) navigator.audioSession.type = settings.music ? "playback" : "auto";
@@ -456,13 +494,54 @@
     }
   }
 
+  // Un cuadrado o un palito, del color de su modo.
+  function cycleMark(kind, state) {
+    const themes = C.themes[document.documentElement.dataset.skin] || C.themes.pixel;
+    const d = document.createElement("span");
+    d.className = kind + (kind === "focus" ? "" : " stick") + (state ? " " + state : "");
+    d.style.setProperty("--c", themes[kind][settings.dark ? "dark" : "light"].accent);
+    return d;
+  }
+
+  // Explicación, con los tiempos que estén puestos en Ajustes.
+  function renderHelp() {
+    const s = settings;
+    const lines = [
+      "Tocá " + T.start + ": estudiás " + s.focus + " min y después descansás " + s.short + ".",
+      s.cycles > 1
+        ? "Cada " + s.cycles + " tramos de estudio hay un descanso largo de " + s.long + " min."
+        : "Después de cada tramo hay un descanso largo de " + s.long + " min.",
+      s.autostart ? "El siguiente tramo arranca solo." : "Al terminar un tramo, tocá " + T.start + " para seguir.",
+      "[focus] es estudio, [short] es descanso corto y [long] es descanso largo.",
+      "En la tuerca cambiás los tiempos, la música y los sonidos.",
+    ];
+    const key = lines.join("") + s.dark;
+    if ($("helpText").dataset.key === key) return;
+    $("helpText").dataset.key = key;
+    $("helpText").replaceChildren(...lines.map((t) => {
+      const li = document.createElement("li");
+      // [focus], [short] y [long] se cambian por su dibujo.
+      t.split(/\[(\w+)\]/).forEach((part, i) => {
+        if (i % 2 === 0) { li.append(part); return; }
+        const box = document.createElement("span");
+        box.className = "dots inline";
+        box.setAttribute("role", "img");
+        box.setAttribute("aria-label", part === "focus" ? "Cuadrado" : "Palito");
+        box.append(cycleMark(part, "done"));
+        li.append(box);
+      });
+      return li;
+    }));
+  }
+
+  // Cuadrado = pomodoro de estudio, palito = el descanso que le sigue.
   function renderDots() {
     dotsEl.innerHTML = "";
+    const add = (kind, done, now) => dotsEl.appendChild(cycleMark(kind, done ? "done" : now ? "now" : ""));
+    const study = mode === "focus";
     for (let i = 0; i < settings.cycles; i++) {
-      const d = document.createElement("span");
-      if (i < cycleIndex) d.className = "done";
-      else if (i === cycleIndex && mode === "focus") d.className = "now";
-      dotsEl.appendChild(d);
+      add("focus", i < cycleIndex, study && i === cycleIndex);
+      add(i === settings.cycles - 1 ? "long" : "short", i < cycleIndex - (study ? 0 : 1), !study && i === cycleIndex - 1);
     }
   }
 
@@ -487,6 +566,7 @@
     $("todayLabel").textContent = T.today;
     todayEl.textContent = String(doneToday);
     renderDots();
+    renderHelp();
     renderTime();
   }
 
@@ -587,7 +667,7 @@
   skipBtn.addEventListener("click", () => { sfx("change"); skip(); checkTicking(); });
 
   document.addEventListener("keydown", (e) => {
-    if (dlg.open) return;
+    if (document.querySelector("dialog[open]")) return;
     const tag = e.target && e.target.tagName;
     if (e.code === "Space" && tag !== "BUTTON" && tag !== "INPUT") {
       e.preventDefault();
@@ -603,10 +683,16 @@
   });
   window.addEventListener("resize", fit);
   window.addEventListener("orientationchange", fit);
+  // También cuando cambia el alto de la interfaz (tarea larga, fuente que termina de cargar).
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(fit);
+    [".top", ".clock", ".side"].forEach((sel) => ro.observe(document.querySelector(sel)));
+  }
 
   // ---------- Iconos pixel ----------
   const ICONS = {
     gear: ["....##....", ".#.####.#.", ".########.", "..##..##..", "###....###", "###....###", "..##..##..", ".########.", ".#.####.#.", "....##...."],
+    help: ["..######..", ".########.", ".###..###.", "......###.", "....####..", "....###...", "....##....", "..........", "....##....", "....##...."],
     list: ["..........", "##.#######", "##.#######", "..........", "##.#######", "##.#######", "..........", "##.#######", "##.#######", ".........."],
     close: ["##....##", "###..###", ".######.", "..####..", "..####..", ".######.", "###..###", "##....##"],
     check: ["........", ".......#", "......##", "#....##.", "##..##..", ".####...", "..##....", "........"],
@@ -758,11 +844,11 @@
   // ---------- Tareas ----------
   function renderTasks() {
     const current = tasks.find((t) => t.id === activeTask);
-    $("nowTask").textContent = current ? current.text : "";
+    $("nowTask").textContent = current ? "Ahora: " + current.text : "";
     $("nowTask").hidden = !current;
     $("clearDone").hidden = !tasks.some((t) => t.done);
     $("taskHint").textContent = tasks.length
-      ? "Tocá una tarea para elegirla: los pomodoros que termines se le suman."
+      ? "Tocá el nombre de la tarea en la que estás. Tildala cuando la termines."
       : "Anotá qué querés estudiar hoy.";
 
     $("taskList").replaceChildren(...tasks.map((t) => {
@@ -804,8 +890,13 @@
 
       li.append(check, name);
       if (t.count) {
-        const c = make("span", "count", "×" + t.count);
-        c.title = "Pomodoros dedicados";
+        const c = make("span", "count");
+        const img = make("img");
+        img.src = "assets/sprites/pomodoro.png";
+        img.width = img.height = 18;
+        img.alt = "Pomodoros dedicados:";
+        c.title = "Pomodoros dedicados a esta tarea";
+        c.append(img, String(t.count));
         li.append(c);
       }
       li.append(del);
@@ -889,7 +980,7 @@
   });
 
   document.addEventListener("keydown", (e) => {
-    if (dlg.open) return;
+    if (document.querySelector("dialog[open]")) return;
     const tag = e.target && e.target.tagName;
     if (tag === "INPUT") return;
     if (e.key === "1") runCheat("focus");
@@ -901,6 +992,116 @@
   });
 
   if (/[?&]debug\b/.test(location.search)) debugEl.hidden = false;
+
+  // ---------- Música propia ----------
+  // Los archivos se guardan en este dispositivo (IndexedDB). No se suben a ningún lado.
+  const ownStore = {
+    open() {
+      return new Promise((ok, no) => {
+        const r = indexedDB.open("pomodoro-musica-propia", 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("temas", { keyPath: "id" });
+        r.onsuccess = () => ok(r.result);
+        r.onerror = () => no(r.error);
+      });
+    },
+    async run(write, action) {
+      const db = await this.open();
+      try {
+        return await new Promise((ok, no) => {
+          const tx = db.transaction("temas", write ? "readwrite" : "readonly");
+          const req = action(tx.objectStore("temas"));
+          tx.oncomplete = () => ok(req.result);
+          tx.onerror = tx.onabort = () => no(tx.error);
+        });
+      } finally { db.close(); }
+    },
+  };
+  const ownHint = (text) => { $("ownHint").textContent = text; };
+  const OWN_HELP = "Elegí audios de este dispositivo. Quedan guardados solo acá.";
+
+  function renderOwn() {
+    $("ownAdd").textContent = own.length ? "Sumar" : "Elegir";
+    $("ownList").replaceChildren(...own.map((t) => {
+      const li = make("li");
+      const del = make("button", "del");
+      del.type = "button";
+      del.setAttribute("aria-label", "Quitar: " + t.name);
+      del.append(makeIcon("close"));
+      del.addEventListener("click", () => removeOwn(t));
+      li.append(make("span", "name", t.name), del);
+      return li;
+    }));
+  }
+  // Rearma la lista y, si está sonando el modo estudio, pasa a la nueva.
+  function ownChanged() {
+    delete bags.focus;
+    if (deck.mode === "focus") {
+      if (mode === "focus" && running && trackList("focus").length) deck.mode = "cambio";
+      else fadeTo(deck, 0, C.fade.pause);
+    }
+    renderOwn();
+    updateMusic();
+  }
+  function canPlay(url) {
+    return new Promise((ok) => {
+      const a = new Audio();
+      const end = (v) => { clearTimeout(timer); a.removeAttribute("src"); ok(v); };
+      const timer = setTimeout(() => end(true), 8000); // archivo pesado: le damos el beneficio de la duda
+      a.preload = "metadata";
+      a.onloadedmetadata = () => end(true);
+      a.onerror = () => end(false);
+      a.src = url;
+    });
+  }
+  async function addOwn(files) {
+    const bad = [];
+    let full = false;
+    ownHint("Guardando...");
+    for (const f of files) {
+      const type = f.type || (/\.m4a$/i.test(f.name) ? "audio/mp4" : /\.wav$/i.test(f.name) ? "audio/wav" : "audio/mpeg");
+      const blob = new Blob([f], { type });
+      const url = URL.createObjectURL(blob);
+      if (!(await canPlay(url))) { bad.push(f.name); URL.revokeObjectURL(url); continue; }
+      const t = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: f.name.replace(/\.[^.]+$/, "") };
+      try {
+        await ownStore.run(true, (s) => s.put({ id: t.id, name: t.name, blob }));
+      } catch (e) { full = true; }
+      own.push(Object.assign(t, { url })); // si no se pudo guardar, igual suena en esta sesión
+    }
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* nada */ }
+    ownChanged();
+    ownHint(bad.length ? "No se pudo leer: " + bad.join(", ") + "."
+      : full ? "No hay lugar para guardarla: va a sonar hasta que cierres la página."
+      : OWN_HELP);
+  }
+  async function removeOwn(t) {
+    sfx("taskDelete");
+    own = own.filter((x) => x !== t);
+    ownChanged();
+    setTimeout(() => URL.revokeObjectURL(t.url), 10000); // después del fundido
+    try { await ownStore.run(true, (s) => s.delete(t.id)); } catch (e) { /* nada */ }
+  }
+  $("ownAdd").addEventListener("click", () => { sfx("tap"); $("ownFile").click(); });
+  $("ownFile").addEventListener("change", (e) => {
+    const files = Array.from(e.target.files);
+    e.target.value = "";
+    if (files.length) addOwn(files);
+  });
+  ownHint(OWN_HELP);
+  renderOwn();
+  ownStore.run(false, (s) => s.getAll()).then((list) => {
+    if (!list.length) return;
+    own = list.map((t) => ({ id: t.id, name: t.name, url: URL.createObjectURL(t.blob) }));
+    ownChanged();
+  }).catch(() => {});
+
+  // ---------- Ayuda y pie ----------
+  $("footer").textContent = T.footer;
+  const helpDlg = $("help");
+  $("helpBtn").addEventListener("click", () => { sfx("open"); helpDlg.showModal(); });
+  $("closeHelp").addEventListener("click", () => helpDlg.close());
+  helpDlg.addEventListener("close", () => sfx("close"));
+  helpDlg.addEventListener("click", (e) => { if (e.target === helpDlg) helpDlg.close(); }); // toque afuera
 
   // ---------- Arranque ----------
   fit();

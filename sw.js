@@ -27,7 +27,7 @@ const ASSETS = [
   "icons/icon-512.png",
 ]
   .concat("alarma aviso boton boton-crema boton-crema-apretado boton-crema-apretado-noche boton-crema-noche cerrar cruz der engranaje izq noche nota seguir tareas tilde".split(" ").map((n) => "assets/jardin/" + n + ".png"))
-  .concat("boton boton-ap boton-corto boton-corto-ap boton-estudio boton-estudio-ap boton-largo boton-largo-ap boton-noche boton-noche-ap campo campo-noche casilla cruz llave-no llave-si marco panel panel-noche pip-no pip-si tilde tuerca".split(" ").map((n) => "assets/sprout/" + n + ".png"))
+  .concat("boton boton-ap boton-corto boton-corto-ap boton-estudio boton-estudio-ap boton-largo boton-largo-ap boton-noche boton-noche-ap campo campo-noche casilla llave-no llave-si panel panel-noche marco-estudio marco-estudio-noche marco-corto marco-corto-noche marco-largo marco-largo-noche ciclo-estudio ciclo-estudio-no ciclo-corto ciclo-corto-no ciclo-largo ciclo-largo-no".split(" ").map((n) => "assets/sprout/" + n + ".png"))
   .concat(Object.keys(CONFIG.sprites).map((k) => CONFIG.sprites[k].src))
   .concat(Object.values(CONFIG.audio.sfx));
 
