@@ -503,35 +503,67 @@
     return d;
   }
 
-  // Explicación, con los tiempos que estén puestos en Ajustes.
+  // Ayuda: cada fila es un dibujo real de la app y una frase corta.
   function renderHelp() {
     const s = settings;
-    const lines = [
-      "Tocá " + T.start + ": estudiás " + s.focus + " min y después descansás " + s.short + ".",
-      s.cycles > 1
-        ? "Cada " + s.cycles + " tramos de estudio hay un descanso largo de " + s.long + " min."
-        : "Después de cada tramo hay un descanso largo de " + s.long + " min.",
-      s.autostart ? "El siguiente tramo arranca solo." : "Al terminar un tramo, tocá " + T.start + " para seguir.",
-      "[focus] es estudio, [short] es descanso corto y [long] es descanso largo.",
-      "En la tuerca cambiás los tiempos, la música y los sonidos.",
-    ];
-    const key = lines.join("") + s.dark;
-    if ($("helpText").dataset.key === key) return;
-    $("helpText").dataset.key = key;
-    $("helpText").replaceChildren(...lines.map((t) => {
-      const li = document.createElement("li");
-      // [focus], [short] y [long] se cambian por su dibujo.
-      t.split(/\[(\w+)\]/).forEach((part, i) => {
-        if (i % 2 === 0) { li.append(part); return; }
-        const box = document.createElement("span");
-        box.className = "dots inline";
-        box.setAttribute("role", "img");
-        box.setAttribute("aria-label", part === "focus" ? "Cuadrado" : "Palito");
-        box.append(cycleMark(part, "done"));
-        li.append(box);
-      });
+    const key = [s.focus, s.short, s.long, s.cycles, s.dark].join();
+    const root = $("helpText");
+    if (root.dataset.key === key) return;
+    root.dataset.key = key;
+
+    const row = (art, title, text) => {
+      const li = make("li");
+      const pic = make("span", "art");
+      pic.setAttribute("aria-hidden", "true");
+      pic.append(...art);
+      const p = make("p");
+      p.append(make("strong", "", title), " " + text);
+      li.append(pic, p);
       return li;
-    }));
+    };
+    const mark = (kind) => {
+      const box = make("span", "dots");
+      box.append(cycleMark(kind, "done"));
+      return [box];
+    };
+    const list = (rows) => { const ul = make("ul"); ul.append(...rows); return ul; };
+
+    const chosen = make("span", "task active");
+    const name = make("span", "name");
+    name.append(make("span", "badge", "Ahora"), "Leer");
+    chosen.append(name);
+    const ticked = make("span", "task done");
+    const box = make("span", "box");
+    box.append(makeIcon("check"));
+    ticked.append(box);
+    const count = make("span", "task");
+    const n = make("span", "count");
+    n.append(tomato(""), "2");
+    count.append(n);
+
+    root.replaceChildren(
+      make("h3", "", "El reloj"),
+      list([
+        row(mark("focus"), s.focus + " min", "de estudio."),
+        row(mark("short"), s.short + " min", "de descanso."),
+        row(mark("long"), s.long + " min", s.cycles > 1 ? "de descanso largo, cada " + s.cycles + " estudios." : "de descanso largo."),
+        row([makeIcon("gear")], "Ajustes:", "tiempos, música y sonidos."),
+      ]),
+      make("h3", "", "Las tareas"),
+      list([
+        row([chosen], "En esta estás.", "Tocá su nombre para elegirla o soltarla."),
+        row([ticked], "Terminada.", "Tildala cuando la completes."),
+        row([count], "Estudios completos", "que le dedicaste."),
+        row([makeIcon("close")], "Borrar", "la tarea."),
+      ])
+    );
+  }
+  function tomato(alt) {
+    const img = make("img", "tomato");
+    img.src = "assets/sprites/pomodoro.png";
+    img.width = img.height = 18;
+    img.alt = alt;
+    return img;
   }
 
   // Cuadrado = pomodoro de estudio, palito = el descanso que le sigue.
@@ -844,12 +876,15 @@
   // ---------- Tareas ----------
   function renderTasks() {
     const current = tasks.find((t) => t.id === activeTask);
-    $("nowTask").textContent = current ? "Ahora: " + current.text : "";
-    $("nowTask").hidden = !current;
+    const pending = tasks.some((t) => !t.done);
+    $("nowTask").textContent = current ? "Ahora: " + current.text : "Ninguna tarea elegida";
+    $("nowTask").classList.toggle("none", !current);
+    $("nowTask").hidden = !current && !pending;
     $("clearDone").hidden = !tasks.some((t) => t.done);
-    $("taskHint").textContent = tasks.length
-      ? "Tocá el nombre de la tarea en la que estás. Tildala cuando la termines."
-      : "Anotá qué querés estudiar hoy.";
+    $("taskHint").textContent = !tasks.length ? "Anotá qué querés estudiar hoy."
+      : current ? "Tildala cuando la termines, o tocá otra para cambiar."
+      : pending ? "Tocá la tarea que vas a hacer ahora."
+      : "¡Terminaste todo!";
 
     $("taskList").replaceChildren(...tasks.map((t) => {
       const li = make("li", "task" + (t.done ? " done" : "") + (t.id === activeTask ? " active" : ""));
@@ -869,7 +904,9 @@
         saveTasks();
       });
 
-      const name = make("button", "name", t.text);
+      const name = make("button", "name");
+      if (t.id === activeTask) name.append(make("span", "badge", "Ahora"));
+      name.append(t.text);
       name.setAttribute("aria-pressed", String(t.id === activeTask));
       name.addEventListener("click", () => {
         if (t.done) return;
@@ -891,12 +928,8 @@
       li.append(check, name);
       if (t.count) {
         const c = make("span", "count");
-        const img = make("img");
-        img.src = "assets/sprites/pomodoro.png";
-        img.width = img.height = 18;
-        img.alt = "Pomodoros dedicados:";
-        c.title = "Pomodoros dedicados a esta tarea";
-        c.append(img, String(t.count));
+        c.title = "Tramos de estudio completados con esta tarea";
+        c.append(tomato("Tramos completados:"), String(t.count));
         li.append(c);
       }
       li.append(del);
@@ -1094,6 +1127,11 @@
     own = list.map((t) => ({ id: t.id, name: t.name, url: URL.createObjectURL(t.blob) }));
     ownChanged();
   }).catch(() => {});
+
+  // ---------- Marco de foco solo con teclado ----------
+  const rootEl = document.documentElement;
+  document.addEventListener("keydown", (e) => { if (e.key === "Tab") rootEl.dataset.keys = ""; }, true);
+  document.addEventListener("pointerdown", () => { delete rootEl.dataset.keys; }, true);
 
   // ---------- Ayuda y pie ----------
   $("footer").textContent = T.footer;

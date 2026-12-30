@@ -69,10 +69,12 @@
 [data-skin="sprout"] .task-form input { background: none; border: 10px solid transparent; border-radius: 0; border-image: var(--campo) 30 fill / 10px stretch; padding: 0 2px; min-height: 52px; }
 [data-skin="sprout"] .task-form input:focus-visible { outline-offset: -4px; }
 [data-skin="sprout"] .tasks .hint { padding: 8px 8px 0; }
-[data-skin="sprout"] .help ul { padding: 10px 8px 8px 28px; }
+[data-skin="sprout"] .help-body { padding: 12px 8px 6px; }
 [data-skin="sprout"] .task-list { padding: 0; }
 [data-skin="sprout"] .task { border: 6px solid transparent; border-radius: 0; }
-[data-skin="sprout"] .task.active { background: none; border-image: var(--campo) 30 fill / 10px stretch; }
+[data-skin="sprout"] .task.active { background: none; border-image: var(--u) 30 30 42 fill / 10px 10px 14px stretch; color: var(--on-accent); padding: 2px 0 6px; }
+[data-skin="sprout"] .task.active .del, [data-skin="sprout"] .task.active .count { color: var(--on-accent); }
+[data-skin="sprout"] .badge { background: var(--on-accent); color: #fff3d6; }
 [data-skin="sprout"] .task button { min-height: 40px; }
 [data-skin="sprout"] .task .box { width: 32px; height: 32px; border: 0; background: url("assets/sprout/casilla.png") center / contain no-repeat; color: #54352f; }
 [data-skin="sprout"] .task.done .box { background: url("assets/sprout/casilla.png") center / contain no-repeat; color: #4e8a34; }

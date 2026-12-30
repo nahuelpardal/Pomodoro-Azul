@@ -83,7 +83,9 @@ canvas { display: block; image-rendering: crisp-edges; image-rendering: pixelate
 .btn.primary { background: var(--accent); color: var(--on-accent); }
 .controls .btn.primary { flex: 1.6; font-size: 1.2rem; }
 .btn.secondary { background: var(--panel); border: 2px solid var(--line); }
-:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+/* El marco de foco aparece solo al moverse con Tab (ver app.js) */
+:focus, :focus-visible { outline: none; }
+[data-keys] :focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 
 .today { color: var(--muted); font-size: 1.05rem; padding: 6px 12px; }
 .today { display: flex; align-items: center; gap: 8px; }
@@ -108,6 +110,9 @@ canvas { display: block; image-rendering: crisp-edges; image-rendering: pixelate
 .task-list { list-style: none; margin: 0; padding: 0 6px; }
 .task { display: flex; align-items: center; border-radius: 4px; border: 2px solid transparent; }
 .task.active { border-color: var(--accent); background: var(--field); }
+.task.active .name { font-weight: 700; }
+.badge { display: table; margin-bottom: 3px; padding: 2px 7px 3px; font-size: 0.85rem; line-height: 1; background: var(--accent); color: var(--on-accent); }
+.now-task.none { color: var(--muted); }
 .task button { background: none; border: 0; min-height: 44px; padding: 0; }
 .task .check { width: 42px; flex: none; display: grid; place-items: center; }
 .task .box { width: 22px; height: 22px; border: 2px solid var(--muted); border-radius: 2px; display: grid; place-items: center; }
@@ -116,13 +121,21 @@ canvas { display: block; image-rendering: crisp-edges; image-rendering: pixelate
 .task .name { flex: 1; min-width: 0; text-align: left; font-size: 1.1rem; padding: 8px 4px; overflow-wrap: anywhere; }
 .task.done .name { text-decoration: line-through; color: var(--muted); }
 .task .count { flex: none; display: flex; align-items: center; gap: 4px; padding: 0 2px; }
-.task .count img { image-rendering: pixelated; }
+.tomato { image-rendering: pixelated; vertical-align: -3px; }
 .task .del { width: 40px; flex: none; display: grid; place-items: center; color: var(--muted); }
 .task .del i { width: 16px; height: 16px; }
 
 .task-list:not(:empty) { padding-bottom: 8px; }
-.help ul { margin: 0; padding: 14px 18px 18px 36px; font-size: 1.05rem; line-height: 1.4; list-style: square; }
-.help li + li { margin-top: 10px; }
+.help-body { padding: 14px 16px 16px; }
+.help h3 { margin: 0 0 4px; font-size: 1.15rem; }
+.help ul + h3 { margin-top: 10px; border-top: 2px solid var(--line); padding-top: 14px; }
+.help ul { list-style: none; margin: 0; padding: 0; }
+.help li { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 2px 0; }
+.help .art { width: 84px; flex: none; display: flex; justify-content: center; align-items: center; }
+.help p { flex: 1; margin: 0; font-size: 1.05rem; line-height: 1.25; color: var(--muted); }
+.help p strong { color: var(--text); font-weight: 700; }
+.help .art .task.active { width: 100%; padding: 6px 4px; }
+.help .art .name { padding: 0 2px; }
 .footer { padding: 4px 20px 14px; text-align: right; font-size: 1.05rem; color: var(--muted); }
 
 .own { margin-top: 8px; border-top: 2px solid var(--line); padding-top: 6px; }
@@ -134,7 +147,7 @@ canvas { display: block; image-rendering: crisp-edges; image-rendering: pixelate
 .own .del i { width: 16px; height: 16px; }
 
 dialog.panel { padding: 0; width: min(92vw, 380px); max-height: 92vh; max-height: 92dvh; overscroll-behavior: contain; overflow-y: auto; font-family: inherit; }
-dialog:focus, dialog:focus-visible { outline: none; }
+dialog:focus, [data-keys] dialog:focus-visible { outline: none; }
 dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
 .settings-body { padding: 10px 16px 14px; }
 .row { display: flex; align-items: center; gap: 10px; min-height: 48px; font-size: 1.1rem; }

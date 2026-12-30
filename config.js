@@ -6,7 +6,7 @@
 const CONFIG = {
   // Subí este número cada vez que cambies sprites o sonidos,
   // así el celular descarga la versión nueva en vez de usar la guardada.
-  version: "23",
+  version: "25",
 
   // ---------- Escena ----------
   // Tamaño de la escena y de cada frame de las animaciones.
@@ -35,7 +35,7 @@ const CONFIG = {
     // Temas de cada modo. Se eligen al azar, sin repetir hasta que
     // hayan sonado todos. Podés agregar o sacar los que quieras.
     music: {
-      focus: [], // sin música por ahora: sumá acá los temas de estudio
+      focus: ["assets/music/studying-1.m4a"],
       short: ["assets/music/descanso-corto-1.m4a"],
       long: [
         "assets/music/descanso-largo-1.m4a",
